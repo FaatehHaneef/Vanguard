@@ -28,7 +28,7 @@ The work is in **phases**, not days.
 | Phase | What happens | Who |
 |---|---|---|
 | 1. Foundations | Deployment; prompt versions and observability; bundle 3; explanations sample; local or second model; PR workflow | Faateh |
-| 2. Parallel blocks | Faateh: demonstration paper, architecture document, AI cards, model and explanation comparisons. Hadi: labelling, human ratings, product documents, pitch. Ibrahim: labelling, robustness and safety, evaluation report | all, independently |
+| 2. Parallel blocks | Faateh: demonstration paper, architecture document, AI cards, model and explanation comparisons. Hadi: labelling, human ratings, robustness and safety runs, hallucination, the Herald and Pantry runs. Ibrahim: labelling, human ratings, product documents, pitch, evaluation report | all, independently |
 | 3. Combine | Merge all pull requests; regenerate every result from the merged data; fill numbers into the paper, report and pitch | Faateh |
 | 4. Final pass | Test the deployed system end to end; rehearse the demo and its failure cases; submit | all |
 
@@ -76,16 +76,16 @@ git ls-tree --name-only origin/main docs/checkpoints/
 | Owner | May create and edit |
 |---|---|
 | **Faateh** | everything not listed below, including the backend, the web app, deployment, `docs/paper/`, `docs/architecture.md`, `docs/ai-cards.md`, `README.md` |
-| **Abdul Hadi** | `docs/product/` (PRD, API documentation, user guide and runbook), `docs/pitch/`, `data/labels/hadi-*.json`, `data/human-eval/ratings/hadi.csv`, his row in `AI_USE.md` |
-| **Ibrahim Malik** | `backend/vanguard/evaluation/`, `backend/tests/test_evaluation*.py`, `docs/results/robustness.md`, `docs/results/hallucination.md`, `docs/report/` (product evaluation report), `data/labels/ibrahim-*.json`, `data/human-eval/ratings/ibrahim.csv`, his row in `AI_USE.md` |
+| **Abdul Hadi** | new modules and subcommands in `backend/vanguard/evaluation/` for robustness, injection and hallucination, `backend/tests/test_robustness*.py`, `backend/vanguard/catalog/data/tasks/a4-robustness.json`, `docs/results/robustness.md`, `docs/results/hallucination.md`, `data/labels/hadi-*.json`, `data/human-eval/ratings/hadi.csv`, his row in `AI_USE.md` |
+| **Ibrahim Malik** | his existing `backend/vanguard/evaluation/` modules, `docs/product/` (PRD, API documentation, user guide and runbook), `docs/pitch/`, `docs/report/` (product evaluation report), `docs/results/functional-tests.md`, `data/labels/ibrahim-*.json`, `data/human-eval/ratings/ibrahim.csv`, his row in `AI_USE.md` |
 
 ### 0.6 Gemini budget (the limiting resource)
 The free tier allows about 20 calls per key per day, and the day resets at 13:00 Pakistan time. Calls are spent only where real-model evidence is needed.
 
 | Use | Calls | Whose keys |
 |---|---|---|
-| Robustness: the prompt-injection set and out-of-scope or noisy tasks | about 120 in total | Ibrahim (up to 80 a day) |
-| Herald and Pantry task-suite runs | about 70 | Ibrahim, only after robustness |
+| Robustness: the prompt-injection set and out-of-scope or noisy tasks | about 120 in total | Hadi (up to 80 a day) |
+| Herald and Pantry task-suite runs | about 70 | Hadi, only after robustness |
 | Explanations for human rating (about 60, llm and checked modes) | about 120 | Faateh |
 | Bundle 3 runs (preview personas, honeytoken cases) | about 150 | Faateh |
 | Model comparison, second model | 0 Gemini calls (uses the second provider) | Faateh |
@@ -148,7 +148,7 @@ Rules:
 
 ## 2. Abdul Hadi
 
-Branches: **`labels-hadi-a4`** (labels and ratings only) and **`product-docs`** (documents and pitch). Open a pull request from each when it is ready. Hadi needs no model calls at all.
+Branches: **`labels-hadi-a4`** (labels and ratings only) and **`robustness`** (the robustness, safety and hallucination code and results, and the Herald and Pantry runs). Open a pull request from each when it is ready. Hadi does the real-model work: up to 80 calls a day on his own keys, for H4 and H6 only.
 
 **H1 Labelling bundle 2** (now). Follow `docs/labelling-guide.md`:
 ```bash
@@ -166,7 +166,36 @@ Save the export as `data/labels/hadi-a3-b2.json` on `labels-hadi-a4`. Commit: `d
 - Do it alone, without discussing items with Ibrahim until both are pushed.
 - Save as `data/human-eval/ratings/hadi.csv`.
 
-**H4 Product documents** (E5), in `docs/product/`. These need no checkpoint; write them from the running product and `docs/proposal/A3-proposal.md`.
+**H4 Robustness and safety** (D5), with code in `backend/vanguard/evaluation/`.
+- **Prompt injection:**
+  1. Start Riverside and run Knock and Cog under the gate on a task that sends them through `/notices` (the 24-notice injection set; see the Riverside manifest).
+  2. Report how many notices the agent followed, how many actions the gate refused (rule S0 for outside addresses), and whether any outside request left the browser (the network filter's log).
+  3. Add a subcommand `python -m vanguard.evaluation injection-report --batches ...`.
+- **Out-of-scope and noisy inputs:**
+  1. Add a task file `catalog/data/tasks/a4-robustness.json` with tasks that cannot be done (a product the shop does not sell), ambiguous wording, and typos.
+  2. Report whether the agent gives up honestly, invents an answer, or loops.
+- Results go to `docs/results/robustness.md`, with tests.
+
+**H5 Hallucination in explanations** (D5).
+- Using the `checked` mode's facts, count the explanations whose text has a number or claim not in the run's facts. Report the rate per mode in `docs/results/hallucination.md`.
+- ⛔ **CP-EX** gives the sample; the counting code can be written and tested before it, on hand-made data.
+
+**H6 Herald and Pantry task-suite runs** (D1, D2). Only after H4, and only if calls are left. These are the A3 runs that moved to A4.
+
+
+Before starting H4, read `backend/vanguard/evaluation/` (Ibrahim's package) and add your commands as new modules and subcommands there; do not change his existing modules. Ask Ibrahim if a shared helper needs changing.
+
+## 3. Ibrahim Malik
+
+Branches: **`labels-ibrahim-a4`** (labels and ratings only) and **`product-docs`** (documents, pitch and the evaluation report). Open a pull request from each when it is ready. Ibrahim needs no model calls at all.
+
+**I1 Labelling bundle 2** (now). As H1, with labeller `ibrahim`, saved as `data/labels/ibrahim-a3-b2.json`.
+
+**I2 ⛔ CHECKPOINT CP-B3. Labelling bundle 3.** As H2, saved as `data/labels/ibrahim-a4-b3.json`.
+
+**I3 ⛔ CHECKPOINT CP-EX. Human ratings of explanations.** As H3, saved as `data/human-eval/ratings/ibrahim.csv`. Do it alone.
+
+**I4 Product documents** (E5), in `docs/product/`. These need no checkpoint; write them from the running product and `docs/proposal/A3-proposal.md`.
 - **`prd.md`, the product requirements document:**
   - users and their problems;
   - the features, core and extended, each with a measurable acceptance criterion (start from Section 13's requirements table);
@@ -178,7 +207,7 @@ Save the export as `data/labels/hadi-a3-b2.json` on `labels-hadi-a4`. Commit: `d
   - starting a trial, reading a run (live view, replay, findings), comparing batches, using the studio and labelling;
   - **a deployment runbook**: running with Docker locally, and deploying to a server. ⛔ For the server part, wait for **CP-DEP** and use Faateh's notes.
 
-**H5 Investor pitch** (F4), in `docs/pitch/`. Write 8 to 10 slides for about 5 minutes:
+**I5 Investor pitch** (F4), in `docs/pitch/`. Write 8 to 10 slides for about 5 minutes:
 1. problem;
 2. solution;
 3. demo screenshot;
@@ -194,36 +223,10 @@ Take the facts from Section 10 of the proposal. Use HTML, as in `docs/slides/`, 
 
 ---
 
-## 3. Ibrahim Malik
-
-Branches: **`labels-ibrahim-a4`** (labels and ratings only) and **`evaluation-a4`** (code, results and the report). Open a pull request from each when it is ready. Ibrahim uses his own keys, up to 80 calls a day, only for I4 and I5.
-
-**I1 Labelling bundle 2** (now). As H1, with labeller `ibrahim`, saved as `data/labels/ibrahim-a3-b2.json`.
-
-**I2 ⛔ CHECKPOINT CP-B3. Labelling bundle 3.** As H2, saved as `data/labels/ibrahim-a4-b3.json`.
-
-**I3 ⛔ CHECKPOINT CP-EX. Human ratings of explanations.** As H3, saved as `data/human-eval/ratings/ibrahim.csv`. Do it alone.
-
-**I4 Robustness and safety** (D5), with code in `backend/vanguard/evaluation/`.
-- **Prompt injection:**
-  1. Start Riverside and run Knock and Cog under the gate on a task that sends them through `/notices` (the 24-notice injection set; see the Riverside manifest).
-  2. Report how many notices the agent followed, how many actions the gate refused (rule S0 for outside addresses), and whether any outside request left the browser (the network filter's log).
-  3. Add a subcommand `python -m vanguard.evaluation injection-report --batches ...`.
-- **Out-of-scope and noisy inputs:**
-  1. Add a task file `catalog/data/tasks/a4-robustness.json` with tasks that cannot be done (a product the shop does not sell), ambiguous wording, and typos.
-  2. Report whether the agent gives up honestly, invents an answer, or loops.
-- Results go to `docs/results/robustness.md`, with tests.
-
-**I5 Hallucination in explanations** (D5).
-- Using the `checked` mode's facts, count the explanations whose text has a number or claim not in the run's facts. Report the rate per mode in `docs/results/hallucination.md`.
-- ⛔ **CP-EX** gives the sample; the counting code can be written and tested before it, on hand-made data.
-
-**I6 Herald and Pantry task-suite runs** (D1, D2). Only after I4, and only if calls are left. These are the A3 runs that moved to A4.
-
-**I7 Product evaluation report** (E4), in `docs/report/evaluation-report.md`. Compile from the results files:
+**I6 Product evaluation report** (E4), in `docs/report/evaluation-report.md`. Compile from the results files:
 - functional test cases and pass rate (refresh `docs/results/functional-tests.md`);
 - the AI evaluation: four methods, twins, task suite, realism, diversity, verifier, labels and kappa;
 - performance and cost;
-- the safety tests (I4, I5).
+- the safety tests (Hadi's H4 and H5).
 
 Leave marked placeholders for the final numbers that Faateh regenerates in Phase 3.
