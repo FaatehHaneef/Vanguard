@@ -56,6 +56,11 @@ class RunConfig(BaseModel):
         "settings when a run is created. None in older runs, which used one.",
     )
     batch_id: str | None = None
+    prompt_versions: dict[str, str] | None = Field(
+        None,
+        description="Prompt versions used (agent, verifier, explanation); filled when the "
+        "run is created. None in older runs.",
+    )
 
     def label(self) -> str:
         options = "+".join(option.value for option in self.enforcement)
