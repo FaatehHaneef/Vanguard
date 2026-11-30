@@ -1,3 +1,5 @@
+> **SUPERSEDED.** A3 is submitted. The current task file is `docs/tasks-A4.md`.
+
 # A3 round 2: tasks for Faateh, Abdul Hadi and Ibrahim Malik
 
 **This is the current task file.** `docs/tasks-A3.md` (round 1) is finished and outdated; do not follow it.
