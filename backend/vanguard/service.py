@@ -57,11 +57,27 @@ def validate(config: RunConfig, settings: Settings) -> None:
         raise RunRejected(f"Provider {config.provider!r} is not enabled here")
 
 
+def prompt_versions() -> dict[str, str]:
+    """The versions of every prompt a run can use, recorded with the run."""
+    from vanguard import explain, verifier
+    from vanguard.agent import PROMPT_VERSION
+
+    return {
+        "agent": PROMPT_VERSION,
+        "verifier": verifier.PROMPT_VERSION,
+        "explanation": explain.PROMPT_VERSION,
+    }
+
+
 def complete(config: RunConfig, settings: Settings) -> RunConfig:
-    """Fill the settings a run records about itself (actions per call)."""
+    """Fill the settings a run records about itself: actions per call and the prompt
+    versions, so every result can be traced to the exact prompts that produced it."""
+    update: dict = {}
     if config.actions_per_call is None:
-        return config.model_copy(update={"actions_per_call": settings.actions_per_call})
-    return config
+        update["actions_per_call"] = settings.actions_per_call
+    if config.prompt_versions is None:
+        update["prompt_versions"] = prompt_versions()
+    return config.model_copy(update=update) if update else config
 
 
 def create(config: RunConfig, settings: Settings, store: RunStore) -> RunSummary:
