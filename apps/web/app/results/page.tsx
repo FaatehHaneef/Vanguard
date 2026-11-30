@@ -30,6 +30,9 @@ export default function ResultsPage() {
         <Link href="/studio" className="pixel-button quiet">
           Studio
         </Link>
+        <Link href="/observability" className="pixel-button quiet">
+          Observability
+        </Link>
       </nav>
       <h1 className="mb-2 font-display text-4xl font-bold text-parchment">
         Results
