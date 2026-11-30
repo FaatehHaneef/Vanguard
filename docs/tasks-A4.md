@@ -23,7 +23,7 @@ A4 asks for a finished, **deployed** product with evidence. The rubric (100 mark
 ### 0.2 How the work is organised
 The work is in **phases**, not days.
 - Hadi and Ibrahim each get a self-contained block that needs nothing from anyone else, except where a step says **⛔ CHECKPOINT**.
-- Faateh's work never waits for theirs. Their results are combined in Phase 3.
+- Their results are combined in Phase 3.
 
 | Phase | What happens | Who |
 |---|---|---|
