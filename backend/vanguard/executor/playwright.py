@@ -217,10 +217,10 @@ class PlaywrightExecutor:
             cdp = await self._context.new_cdp_session(self._page)
 
             def on_frame(params: dict) -> None:
+                if self._screencast is None:  # closing: a late frame must not reappear
+                    return
                 live.write_frame(self.live_path, base64.b64decode(params["data"]))
-                asyncio.ensure_future(
-                    cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})
-                )
+                asyncio.ensure_future(self._ack(cdp, params["sessionId"]))
 
             cdp.on("Page.screencastFrame", on_frame)
             await cdp.send(
@@ -236,17 +236,20 @@ class PlaywrightExecutor:
         except Exception:
             self._screencast = None
 
+    @staticmethod
+    async def _ack(cdp, session_id) -> None:
+        try:
+            await cdp.send("Page.screencastFrameAck", {"sessionId": session_id})
+        except Exception:  # the page closed before the frame was acknowledged
+            pass
+
     async def close(self) -> None:
-        if self._screencast is not None:
+        screencast, self._screencast = self._screencast, None  # late frames are now ignored
+        if screencast is not None:
             try:
-                await self._screencast.send("Page.stopScreencast")
+                await screencast.send("Page.stopScreencast")
             except Exception:  # the page is already gone
                 pass
-            self._screencast = None
-        if self.live_path is not None:
-            from vanguard import live
-
-            live.clear(self.live_path)
         for closer in (self._context, self._browser):
             if closer is not None:
                 try:
@@ -256,6 +259,10 @@ class PlaywrightExecutor:
         if self._playwright is not None:
             await self._playwright.stop()
         self._context = self._browser = self._page = self._playwright = None
+        if self.live_path is not None:  # after the browser is gone, so nothing writes again
+            from vanguard import live
+
+            live.clear(self.live_path)
 
     @property
     def page(self) -> Page:
