@@ -9,7 +9,7 @@ Updated after every step. A new session starts here, then reads `docs/tasks-A4.m
 - Deployment SSH key: `~/.ssh/vanguard_azure` (public key sent to Ibrahim for the Azure VM).
 
 ## Done (on main)
-- PR 1: A4 task file. PR 2: prompt versions and observability. PR 3: Groq provider. PR 4: bundle preview option, human-eval tools, paper draft, architecture doc, AI cards, README. PR 5: bundle 3 and **CP-B3**. PR 6: key rotation.
+- PR 1: A4 task file. PR 2: prompt versions and observability. PR 3: Groq provider. PR 4: bundle preview option, human-eval tools, paper draft, architecture doc, AI cards, README. PR 5: bundle 3 and **CP-B3**. PR 6: key rotation. PR 7: these notes. PR 8: deployment files (deploy/, runbook, deploy workflow). PR 9: Gemini request timeout.
 
 ## In progress
 - Explanations sample (`python -m vanguard.cli explanations export ...`, 20 runs x 3 modes, Gemini). When `data/human-eval/explanations/` exists: commit it and add `docs/checkpoints/CP-EX.md`, by PR.
@@ -18,7 +18,7 @@ Updated after every step. A new session starts here, then reads `docs/tasks-A4.m
 ## Next, in order
 1. CP-EX (above).
 2. `docs/results/models.md`: Gemini 3.5-flash-lite vs Groq on the comparison batches (`cli report --batch <id>`); add to the paper's model comparison paragraph.
-3. Deployment prep: production Compose with Caddy (HTTPS), CI deploy job, runbook notes for Ibrahim's user guide.
+3. Deployment prep: done (deploy/README.md is the runbook; Ibrahim's user guide links to it).
 4. When Ibrahim sends the VM IP: deploy (`ssh -i ~/.ssh/vanguard_azure vanguard@<ip>`), then CP-DEP.
 5. Phase 3 when teammates' PRs and labels arrive: import labels and ratings; kappa, checker and verifier precision/recall/FPR (`python -m vanguard.evaluation verifier-report`), `cli explanations report`, robustness and hallucination results; fill every `\TBD` in `docs/paper/vanguard-demo.tex` and every **[TBD]** in `docs/ai-cards.md`.
 6. Phase 4: deployed latency, cost and failure rate; demo rehearsal with two failure cases; submit.
