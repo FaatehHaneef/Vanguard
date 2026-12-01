@@ -145,6 +145,10 @@ export function SitePicker() {
       .catch(() => setError("Could not load the tasks for this site."));
   }, [siteId]);
 
+  // Visited pages stay mounted in the background (cacheComponents), so reset the button
+  // when this page is hidden; otherwise it still says "Sending them in…" on return.
+  useEffect(() => () => setStarting(false), []);
+
   async function start() {
     setStarting(true);
     setError("");

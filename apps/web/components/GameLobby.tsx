@@ -203,6 +203,10 @@ export function GameLobby({ start = "circle" }: { start?: "circle" | "line" }) {
     );
   }
 
+  // Visited pages stay mounted in the background (cacheComponents), so reset the button
+  // when this page is hidden; otherwise it still says "Opening the map…" on return.
+  useEffect(() => () => setStarting(false), []);
+
   function chooseSite() {
     setStarting(true);
     const ordered = cast
