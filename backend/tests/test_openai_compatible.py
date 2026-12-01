@@ -64,6 +64,24 @@ def test_bad_replies_and_outages(monkeypatch):
     with pytest.raises(ProviderUnavailable):
         asyncio.run(provider(limited).next_action(REQUEST))
 
+    def other_400(request):
+        return httpx.Response(400, json={"error": {"message": "unknown model"}})
+
+    with pytest.raises(ProviderUnavailable):
+        asyncio.run(provider(other_400).next_action(REQUEST))
+
+
+def test_a_tool_call_the_server_rejects_is_an_invalid_output():
+    """Groq checks tool arguments itself and answers 400; that is the model's fault."""
+
+    def rejected(request):
+        message = "tool call validation failed: `/repeat`: maximum: got 20, want 10"
+        return httpx.Response(400, json={"error": {"message": message, "code": "tool_use_failed"}})
+
+    reply = asyncio.run(provider(rejected).next_action(REQUEST))
+    assert reply.action is None and reply.error.startswith("invalid tool call:")
+    assert "/repeat" in reply.error
+
 
 def test_json_generation():
     def handler(request):
