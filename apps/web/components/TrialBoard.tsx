@@ -173,7 +173,7 @@ export function TrialBoard() {
 
   return (
     <div className="grid gap-12">
-      <header className="pixel-panel flush flex flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden pr-5">
+      <header className="pixel-panel flush flex flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden">
         <div className="aspect-[16/9] w-40 flex-none border-r-[3px] border-night">
           <SiteCover siteId={first?.site_id ?? ""} />
         </div>
@@ -185,7 +185,7 @@ export function TrialBoard() {
             {task?.instruction ?? first?.task_id}
           </p>
         </div>
-        <div className="flex flex-none flex-wrap gap-2 py-3">
+        <div className="flex flex-none flex-wrap gap-2 py-3 pl-1 pr-6">
           <span className="tag slate">
             {settled} of {runs.length} runs done
           </span>
