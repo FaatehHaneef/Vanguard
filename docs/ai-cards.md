@@ -38,7 +38,7 @@ One card for each AI component in Vanguard. Every number comes from `docs/result
 | | |
 |---|---|
 | **Purpose** | Writes a plain-language account of a run for a site owner |
-| **Models and versions** | The default provider; prompt `explain-v0.1`, recorded with every explanation |
+| **Models and versions** | The default provider; prompt `explain-v0.1`, recorded with every explanation. The human-rated sample was written by `openai/gpt-oss-120b` through Groq (`docs/checkpoints/CP-EX.md`) |
 | **Data it sees** | Only facts computed by code from the run: outcome, steps, refusals, leaks, findings |
 | **Modes** | `template` (no model), `llm` (unchecked) and `checked`: the model's text is rejected if it states a number not in the facts, or skips a finding, and the template is used instead |
 | **Evaluation** | Two people rated **[TBD]** explanations in all three modes for correctness, completeness and clarity: agreement **[TBD]**; mean scores per mode **[TBD]** (`docs/results/human-eval.md`). Hallucination rate per mode: **[TBD]** (`docs/results/hallucination.md`) |
