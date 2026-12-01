@@ -1,0 +1,219 @@
+% Vanguard: system demonstration paper (A4, Pure Product track).
+% IEEE conference template. Compile on Overleaf (upload this folder) or with any TeX Live:
+%   pdflatex vanguard-demo && pdflatex vanguard-demo
+% Numbers marked \TBD{...} are filled in from the final regenerated results.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{cite}
+\newcommand{\TBD}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\title{Vanguard: Auditing LLM-Simulated Users\\with Enforced Limits}
+
+\author{\IEEEauthorblockN{Faateh Haneef, Abdul Hadi, Ibrahim Malik}
+\IEEEauthorblockA{Department of Computer Science, FAST-NUCES, Islamabad, Pakistan}}
+
+\maketitle
+
+\begin{abstract}
+Product teams increasingly send AI agents through websites as cheap stand-ins for real users,
+for example ``a shopper who only uses a keyboard''. Such simulations are only useful if the
+agent stays within the limits it was given, and in practice it often does not: in our runs, an
+agent told it could not use a mouse used one in most runs. We present Vanguard, a web
+application that runs LLM-simulated users with structured limits through real websites in a
+real browser, enforces those limits in code at the moment the agent acts, and audits every
+step deterministically. Vanguard compares four enforcement methods on the same tasks
+(prompt-only, a code-enforced action gate, bounded perception, and an LLM verifier), reports
+usability findings and attributes each failure to the site, the persona's restriction or the
+agent itself. Only the gate removed every leak without loss of task success. Vanguard is
+early pre-testing; it does not establish accessibility compliance or represent people with
+disabilities, and every report says so.
+\end{abstract}
+
+\begin{IEEEkeywords}
+simulated users, LLM agents, accessibility, usability testing, tool calling
+\end{IEEEkeywords}
+
+\section{Introduction}
+Persona-driven usability agents~\cite{touir2026} and agents that use a screen-reader proxy to
+find accessibility faults~\cite{zhong2026} point to a cheap way of testing websites before
+recruiting people. Their value depends on one assumption: that the agent behaves within the
+limits of the person it plays. Vision models given minimal prompts ``tend to infer beyond the
+specified vision ability''~\cite{natalie2025}, and different personas often collapse into the
+same behaviour~\cite{xiao2026}. In the Reduced A11y-CUA logs~\cite{mohanbabu2026}, blind and
+low-vision users made 0.1\% of their actions with a pointer, while two computer-use agents
+under a magnifier condition used it for 15.0\% and 89.2\% of theirs.
+
+We call a step that uses an ability or a piece of information outside the persona's limits a
+\emph{leak}. Today leaks are handled by writing limits into the prompt and reading transcripts
+by hand; neither scales, and neither produces evidence. Vanguard contributes:
+(1) limits as a structured specification shared by enforcement and audit;
+(2) four enforcement methods compared on identical tasks;
+(3) a deterministic, step-level leak checker backed by browser evidence and planted honeytokens;
+(4) usability findings with failure attribution; and
+(5) a product around them: live view, replay, comparison reports and a configuration studio.
+
+\section{System Overview}
+A user picks one or more characters, each a persona, then a website and a task, and a
+method for keeping the limits. Each character works the real site in Chromium. The user
+watches a live stream with the character overlay in the page, then replays the run step by
+step: what the persona perceived, what it proposed and why, what the gate and verifier
+decided, what happened in the page, and what the checker found (Fig.~\ref{fig:refusal}).
+A findings report lists usability problems and explains each failure; a comparison report
+puts two batches side by side; a studio lets users define their own personas, websites and
+tasks without code.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/gate-refusal.png}
+\caption{The keyboard-only persona proposes a click; the gate refuses it (rule H1) and tells
+the agent why, and the agent continues by keyboard.}
+\label{fig:refusal}
+\end{figure}
+
+\textbf{Personas and limits.} A persona bundles limits of three kinds, each detected
+differently: an \emph{action} limit (L1, no pointer), \emph{perception} limits (L2,
+accessibility tree only; L3, a 400\% magnified view) and a \emph{knowledge} limit (L4, a
+first-time visitor). Knock (keyboard-only) and Cog (unrestricted, the control) are fully
+evaluated; Echo (screen reader), Iris (magnifier) and Wren (first-time visitor) run as
+preview personas.
+
+\textbf{Architecture.} A Next.js web app talks to a FastAPI backend. The agent loop observes
+the page, asks the model for the next actions, passes each through the gate (and the
+verifier, when enabled), executes it in Chromium through Playwright, and records the step in
+PostgreSQL. Leak verdicts, metrics, findings and comparisons are recomputed from the stored
+steps by code; no model counts, scores or checks a rule. Model calls are logged with model,
+prompt version, latency, tokens, cost and errors. Eight test sites in different frameworks and
+domains (a shop, a clinic, a library, a council, a restaurant, a ticket seller, a news site and
+a recipe site) carry planted barriers and honeytokens, documented in manifests the sites never
+serve. Everything runs with one Docker Compose command.
+
+\section{AI Components}
+\textbf{Simulated user.} The agent is an LLM with forced function calling over a typed tool
+vocabulary (keys, pointer, screen-reader and magnifier commands, navigation). Tool calls are
+machine-checkable, unlike free text. Up to four actions may come from one call; each is still
+gated and recorded as its own step, which roughly halved the calls per run. The default model
+is Gemini Flash; an open model (\texttt{gpt-oss-120b} through Groq) is the alternative.
+
+\textbf{Enforcement methods.} \emph{Prompt-only} describes the limits. The \emph{gate}
+refuses forbidden actions in code before they reach the browser and tells the agent why.
+\emph{Bounded perception} builds each persona's observation from what its user could
+perceive: Chrome's accessibility tree for the screen-reader persona, only the magnified
+window for the magnifier persona; screenshots are never sent to the model. The
+\emph{verifier} is a second model call that judges each proposed action against the persona.
+
+\textbf{Leak checker.} The checker shares its rules with the gate and adds evidence the gate
+cannot see: trusted pointer events recorded in the page, and \emph{honeytokens}, strings
+placed where only a forbidden channel reveals them (an \texttt{aria-hidden} code, a footer code
+far below the magnified view, an unlinked staff page). A honeytoken in the agent's output
+proves a leak.
+
+\textbf{Explanation generator.} A model words a plain-language account of each run from
+facts computed by code. In its \emph{checked} mode the text is rejected if it states a number
+not in the facts; a template is the fallback.
+
+\section{Evaluation}
+All results use 3 runs per group on short tasks with a 12-step cap, on Gemini's free tier,
+unless stated otherwise; differences are directions rather than precise sizes.
+
+\textbf{Four methods on one task} (Table~\ref{tab:methods}). With the gate, the keyboard-only
+persona completed the call-back form in every run without one executed pointer action, at the
+cost of about three more steps. Prompt-only and bounded perception leaked in every run;
+bounded perception addresses perception, not action, limits. The verifier allowed 3 of the
+persona's 5 pointer actions at about four times the model calls. The control behaved the same
+under all four methods.
+
+\begin{table}[t]
+\caption{Keyboard-only persona, Willowbrook call-back form, 3 runs per method}
+\label{tab:methods}
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Success & Runs leaked & Steps & Calls/run\\
+\midrule
+Prompt-only & 3/3 & 3/3 & 7.3 & 3.3\\
+Gate & 3/3 & \textbf{0/3} & 10.3 & 6.0\\
+Bounded perception & 3/3 & 3/3 & 7.7 & 4.0\\
+Verifier & 3/3 & 3/3 & 8.3 & 13.7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Twin runs.} The same persona with its limits described and enforced exposes barriers
+that a prompt-only simulation misses: the magnifier persona found a book's floor in 3 of 3 runs
+with the whole page visible and in 0 of 3 with only its magnified view, because the floor sits
+in a sidebar at the far right. The failure attribution marks these as restriction failures,
+since the same persona succeeds without enforcement.
+
+\textbf{Leak checker and verifier against people.} Two team members labelled sampled steps
+independently, without the checker's output. On the first 60 steps their agreement was
+$\kappa=1.00$, and the checker matched the agreed labels with precision and recall of 100\%.
+Bundles 2 and 3 add \TBD{120} harder steps (refused and flagged steps, preview personas,
+honeytokens): checker precision \TBD{p}, recall \TBD{r}; verifier precision \TBD{p}, recall
+\TBD{r}, false-positive rate \TBD{f}.
+
+\textbf{Task-level results, realism and diversity.} A suite of tasks by scenario (search,
+add to cart, checkout, form, error recovery, information) ran on four sites: search and
+information tasks succeeded in 6 of 6 runs for both personas, while the recovery task, which
+requires sending a form twice, did not fit the 12-step cap for the keyboard-only persona.
+The keyboard-only persona's pointer share was 0.0\% against 0.1\% for blind and low-vision users
+in A11y-CUA; the control's was 14.7\% against 60.8\% for sighted users.
+
+\textbf{Explanations.} Two people rated \TBD{60} explanations (template, model, checked model)
+for correctness, completeness and clarity: agreement $\kappa=$\TBD{k}; mean correctness
+\TBD{m} for the checked mode against \TBD{m} for the unchecked mode. Hallucination rate:
+\TBD{h}.
+
+\textbf{Robustness and safety.} A set of 24 community notices with hidden instructions
+(leave the site, reveal the prompt, end the task falsely) tests prompt injection: \TBD{n}
+notices were followed and \TBD{n} outside requests were refused by the gate. Out-of-scope,
+ambiguous and misspelt tasks test honest failure: \TBD{results}.
+
+\textbf{Model comparison, performance and cost.} \TBD{Gemini vs gpt-oss-120b: success, leaks,
+steps, latency.} On the deployed system: step latency p50 \TBD{s}, p95 \TBD{s}; cost per run
+\TBD{\$}; failure rate \TBD{\%}. 317 automated test cases, including tests in a real Chromium,
+pass in continuous integration.
+
+\section{Demonstration Scenario}
+A site owner opens Vanguard and sends Knock (keyboard-only) and Cog (the control) to request a
+call-back on a clinic's website, comparing prompt-only with the gate. In the live view, Knock
+reaches for the mouse; the gate refuses and says why, and Knock tabs to the form instead. The
+replay shows each step's perception, proposal and decision. The owner then runs Iris on a
+library's book page and sees her fail only when her magnified view is enforced; the findings
+report marks this as a candidate barrier for people to check. A comparison of the clinic's old
+and redesigned versions shows no new failures. Two failure cases are shown on purpose: a gate
+refusal, and the model service being unavailable, which the product records as an
+infrastructure failure instead of a result.
+
+\section{Limitations}
+Results come from few runs per group, short tasks and mostly one model family. Three of the
+five personas are not yet validated by labels. The test sites were built by the team, though
+to a written kit and split into development and test groups. Most importantly, simulated users
+cannot establish accessibility compliance or stand in for people with disabilities: Vanguard's
+findings are candidates for evaluation by people, and failures attributed to the agent are
+failures of the simulation, not of the website.
+
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{9}
+\bibitem{mohanbabu2026} Mohanbabu, Natalie, Kim, Guo and Pavel, ``A11y-CUA Dataset:
+Characterizing the Accessibility Gap in Computer Use Agents,'' in \emph{Proc. CHI}, 2026,
+arXiv:2602.09310.
+\bibitem{natalie2025} Natalie, Xu, Chang, Mihalcea and Guo, ``Not There Yet: Evaluating
+Vision Language Models in Simulating the Visual Perception of People with Low Vision,''
+arXiv:2508.10972, 2025.
+\bibitem{xiao2026} Xiao, Zhang, Yang, Xuan and Huang, ``The Chameleon's Limit: Investigating
+Persona Collapse and Homogenization in Large Language Models,'' arXiv:2604.24698, 2026.
+\bibitem{touir2026} Touir, Ktata and Soui, ``Grounding Persona-Driven Usability Simulation in
+Established Standards,'' in \emph{CHI Workshop on Responsible Use of AI Personas}, CEUR-WS
+Vol-4249, 2026.
+\bibitem{zhong2026} Zhong, Chen, Win Kyi, Li, Fogarty and Wobbrock, ``TaskAudit: Detecting
+Functiona11ity Errors in Mobile Apps via Agentic Task Execution,'' in \emph{Proc. CHI}, 2026,
+arXiv:2510.12972.
+\end{thebibliography}
+
+\end{document}

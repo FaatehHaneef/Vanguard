@@ -54,6 +54,7 @@ def export_bundle(
     no_shots: frozenset[str] = frozenset(),
     hard: frozenset[tuple[str, int]] = frozenset(),
     hard_share: float = 0.0,
+    include_preview: bool = False,
 ) -> dict:
     """Sample `count` steps from runs of full (evaluated) personas.
 
@@ -72,7 +73,8 @@ def export_bundle(
         for run in store.list_runs(batch_id, limit=100_000):
             persona = catalog.persona(run.config.persona_id)
             ended = run.status in (RunStatus.FINISHED, RunStatus.FAILED)
-            if not ended or run.steps == 0 or persona.status is not PersonaStatus.FULL:
+            evaluated = persona.status is PersonaStatus.FULL or include_preview
+            if not ended or run.steps == 0 or not evaluated:
                 continue
             summaries[run.id] = run
             keys.extend((run.id, index) for index in range(run.steps))
