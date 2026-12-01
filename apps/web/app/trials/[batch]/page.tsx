@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TrialPage() {
   return (
-    <main id="main" className="relative isolate mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+    <main id="main" className="relative isolate mx-auto w-full max-w-[120rem] flex-1 px-4 py-10 sm:px-8 lg:px-12">
       <LobbyBackdrop />
       <nav className="mb-6 flex flex-wrap gap-3">
         <Link href="/lobby" className="pixel-button quiet">
@@ -20,9 +20,9 @@ export default function TrialPage() {
           Past trials
         </Link>
       </nav>
-      <h1 className="font-display text-4xl font-bold text-parchment">The trial</h1>
-      <p className="mt-2 text-mist">Open a run to follow it step by step.</p>
-      <div className="mt-6">
+      <h1 className="font-display text-4xl font-bold text-parchment sm:text-5xl">The trial</h1>
+      <p className="mt-3 text-lg text-parchment">Who got through, who was stopped, and why. Open a run to watch its replay.</p>
+      <div className="mt-10">
         <Suspense fallback={<p className="text-mist">Loading…</p>}>
           <TrialBoard />
         </Suspense>

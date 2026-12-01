@@ -20,7 +20,7 @@ export default function ArrivalPage() {
       <div className="mt-4">
         <GameLobby start="circle" />
       </div>
-      <p className="mt-10 text-center text-sm text-mist">
+      <p className="mt-1 text-center text-sm text-mist">
         Early, cheap pre-testing. It does not replace testing with disabled people. Trials run only
         on allowed test sites, and payments use a sandbox, so no real money moves.
       </p>

@@ -12,6 +12,9 @@ Updated after every step. A new session starts here, then reads `docs/tasks-A4.m
 - PR 1: A4 task file. PR 2: prompt versions and observability. PR 3: Groq provider. PR 4: bundle preview option, human-eval tools, paper draft, architecture doc, AI cards, README. PR 5: bundle 3 and **CP-B3**. PR 6: key rotation. PR 7: these notes. PR 8: deployment files (deploy/, runbook, deploy workflow). PR 9: Gemini request timeout. PR 10: a tool call Groq rejects (HTTP 400) is an invalid output, not an outage.
 - PR 11: `docs/results/models.md` (3.6 Flash vs 3.5 Flash-Lite vs gpt-oss-120b, paper paragraph filled) and **CP-EX** (`data/human-eval/explanations/`, 60 items written by Groq; Gemini Flash-Lite was saturated).
 
+- PR 12: the catalog test counts only each site file's own tasks, so Hadi's `robustness` branch passes once he merges main. PR 13: viva numbers and paper test count. PR 14: personas give up after 3 refused actions; default step limit 15.
+- PR 15: web redesign of the site picker (pixel-art site covers, 5 per row, themed controls) and the trial page (slim header, head to head with three numbers per method, run cards); the lobby and trial start buttons no longer stay stuck after going back; cover page spacing.
+
 ## In progress
 - Nothing running. Azure: Faateh has Contributor on Ibrahim's "Azure for Students" subscription (directory `mibrahimalikoutlook.onmicrosoft.com`); the VM is not created yet, to save credit.
 
