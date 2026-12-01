@@ -173,25 +173,27 @@ export function TrialBoard() {
 
   return (
     <div className="grid gap-12">
-      <header className="pixel-panel flush grid overflow-hidden md:grid-cols-[22rem_1fr]">
-        <div className="aspect-[16/9] border-b-[3px] border-night md:border-b-0 md:border-r-[3px]">
+      <header className="pixel-panel flush flex flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden pr-5">
+        <div className="aspect-[16/9] w-40 flex-none border-r-[3px] border-night">
           <SiteCover siteId={first?.site_id ?? ""} />
         </div>
-        <div className="grid content-center gap-3 p-6">
+        <div className="grid min-w-0 flex-1 gap-1 py-3">
           <p className="font-display text-sm uppercase tracking-widest text-amber">
             {site?.name ?? first?.site_id}
           </p>
-          <p className="text-xl text-parchment">{task?.instruction ?? first?.task_id}</p>
-          <div className="flex flex-wrap gap-2">
-            <span className="tag slate">
-              {settled} of {runs.length} runs done
-            </span>
-            {first?.provider ? <span className="tag slate">Model: {first.provider}</span> : null}
-          </div>
+          <p className="truncate text-lg text-parchment" title={task?.instruction}>
+            {task?.instruction ?? first?.task_id}
+          </p>
+        </div>
+        <div className="flex flex-none flex-wrap gap-2 py-3">
+          <span className="tag slate">
+            {settled} of {runs.length} runs done
+          </span>
+          {first?.provider ? <span className="tag slate">Model: {first.provider}</span> : null}
         </div>
       </header>
 
-      <BatchMetrics batchId={batchId} refreshKey={finished} />
+      <BatchMetrics batchId={batchId} refreshKey={finished} runs={runs} />
 
       <section className="grid gap-5" aria-labelledby="runs-title">
         <h2 id="runs-title" className="font-display text-3xl font-bold text-parchment">
