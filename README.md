@@ -9,15 +9,32 @@ Vanguard is early, cheap pre-testing. It does not replace testing with disabled 
 AI-4009 Generative AI term project, FAST-NUCES Islamabad. Track: Pure Product.
 
 ## Status
-Working end to end on the Tallowmere test shop:
-- a real Chromium browser driven from outside with Playwright (genuine key presses and clicks, trusted-input recording, network allow-list, screenshots), with mobile and slow-network conditions;
-- perception per persona: the full view (focus shown only when visible), the accessibility tree with screen-reader commands, and a 400% magnifier window with panning;
-- the agent loop with Gemini (or any OpenAI-compatible model in local runs), the action gate, and a verifier agent as a further enforcement option;
-- the leakage checker (H1 with browser evidence, H3a, H4a, H4b, and honeytokens planted in Tallowmere), run and group metrics with Wilson intervals, failure grouping by cause, balanced and resumable batches;
-- explanations in three modes (template, LLM, LLM with a fact check);
-- the web app: lobby, site picker (compare, gate, verifier, bounded perception, conditions), live run view with the character overlay, comparison per trial, a results dashboard, and a blind labelling desk with Cohen's kappa.
+Working end to end, locally and with Docker:
+- **Simulated users:** five personas built from limits L1 to L4 (Knock keyboard-only, Echo screen reader, Iris magnifier, Wren first-time visitor, Cog the unrestricted control), driven by Gemini or any OpenAI-compatible model (Groq), with up to four gated actions per model call.
+- **Enforcement methods:** prompt-only, the code-enforced action gate, bounded perception and an LLM verifier, compared on the same tasks.
+- **Audit:**
+  - a deterministic leak checker with browser evidence and planted honeytokens;
+  - usability findings and failure attribution (site, restriction, agent or infrastructure);
+  - metrics with Wilson intervals;
+  - comparison reports across batches, methods and site versions.
+- **Web app:**
+  - lobby;
+  - live view of the test browser with the character overlay;
+  - step-by-step replay;
+  - findings;
+  - results;
+  - comparison;
+  - a configuration studio for custom personas, sites and tasks;
+  - a blind labelling desk;
+  - an observability page (model calls, prompt versions, latency, cost, failures).
+- **Test sites:** eight sites in different frameworks and domains, each with planted barriers and honeytokens, checked by `python -m vanguard.cli check-site`.
+- **Evaluation:** four-method and twin runs, a task suite by scenario, realism against real users (A11y-CUA), diversity, labelled test sets with Cohen's kappa, robustness and prompt-injection tests, and human ratings of explanations. Results are in `docs/results/`.
 
-Next: the Gemini baseline batches (they need a Gemini key and Braintree sandbox keys in the local env files), labelling, and the A3 write-up. See `Vanguard.md` for the full plan.
+**Deployment:** [public link to be added]. **Documentation:**
+- architecture: `docs/architecture.md`;
+- AI cards: `docs/ai-cards.md`;
+- the demonstration paper: `docs/paper/`;
+- the current work plan: `docs/tasks-A4.md`.
 
 ## Layout
 ```
