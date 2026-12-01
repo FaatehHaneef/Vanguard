@@ -32,5 +32,7 @@ def test_every_test_site_has_a_honeytoken_per_information_limit():
     for site in catalog.sites().values():
         limits = {honeytoken.limit for honeytoken in site.honeytokens}
         assert limits == {"L2", "L3", "L4"}, site.id
-        tasks = [task for task in catalog.tasks().values() if task.site_id == site.id]
-        assert 2 <= len(tasks) <= 4, site.id
+    # Each site file defines 2 to 4 tasks of its own; task files (suites, robustness sets)
+    # may add more on any site.
+    for entry in catalog._site_files():
+        assert 2 <= len(entry.get("tasks", [])) <= 4, entry["site"]["id"]
