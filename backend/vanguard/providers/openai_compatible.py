@@ -35,6 +35,22 @@ def _retry_after(response: httpx.Response) -> float:
         return DEFAULT_RETRY_SECONDS
 
 
+class _InvalidToolCall(Exception):
+    """The server rejected the model's own tool call (for example an argument out of range).
+    That is an invalid model output, recorded on the step, not an outage."""
+
+
+def _is_invalid_tool_call(text: str) -> bool:
+    return "tool_use_failed" in text or "Tool call validation failed" in text
+
+
+def _error_message(text: str) -> str:
+    try:
+        return str(json.loads(text)["error"]["message"])[:300]
+    except (ValueError, KeyError, TypeError):
+        return text[:300]
+
+
 def _schema_to_json_schema(schema: dict) -> dict:
     """Gemini's OpenAPI-style schema (types in capitals) as plain JSON Schema."""
     out = {}
@@ -103,6 +119,8 @@ class OpenAICompatibleProvider:
             await asyncio.sleep(min(_retry_after(response), max(0.0, deadline - time.time())))
         if response.status_code in (401, 403, 429) or response.status_code >= 500:
             raise ProviderUnavailable(f"{self.name}: HTTP {response.status_code}")
+        if response.status_code == 400 and _is_invalid_tool_call(response.text):
+            raise _InvalidToolCall(_error_message(response.text))
         if response.status_code >= 400:
             raise ProviderUnavailable(
                 f"{self.name}: HTTP {response.status_code} {response.text[:200]}"
@@ -133,7 +151,16 @@ class OpenAICompatibleProvider:
             "temperature": self.temperature,
             "seed": request.seed,
         }
-        data, latency = await self._post(body)
+        started = time.perf_counter()
+        try:
+            data, latency = await self._post(body)
+        except _InvalidToolCall as rejected:
+            return ModelReply(
+                action=None,
+                model=self.model,
+                error=f"invalid tool call: {rejected}",
+                latency_ms=(time.perf_counter() - started) * 1000,
+            )
         usage = data.get("usage") or {}
         tokens_in, tokens_out = usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
         message = ((data.get("choices") or [{}])[0]).get("message") or {}
