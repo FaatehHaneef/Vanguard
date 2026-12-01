@@ -9,6 +9,7 @@ Configured in Settings.openai_compatible, by name, for example:
                 "api_key": "..."}}
 """
 
+import asyncio
 import json
 import time
 
@@ -20,6 +21,18 @@ from .base import JsonReply, ModelReply, ModelRequest, ProviderUnavailable, pars
 from .tools import description, json_schema
 
 TIMEOUT_SECONDS = 120
+
+
+MAX_WAIT_SECONDS = 90  # how long to wait out a rate limit before the run records it
+DEFAULT_RETRY_SECONDS = 10
+
+
+def _retry_after(response: httpx.Response) -> float:
+    """Seconds to wait, from the Retry-After header when the provider sends one."""
+    try:
+        return max(1.0, min(60.0, float(response.headers.get("retry-after", ""))))
+    except ValueError:
+        return DEFAULT_RETRY_SECONDS
 
 
 def _schema_to_json_schema(schema: dict) -> dict:
@@ -61,11 +74,18 @@ class OpenAICompatibleProvider:
         )
 
     async def _post(self, body: dict) -> tuple[dict, float]:
+        """POST a chat completion. A rate limit (429) or a busy server (503) is waited
+        out, honouring Retry-After, for up to MAX_WAIT_SECONDS before giving up."""
         started = time.perf_counter()
-        try:
-            response = await self._client.post("/chat/completions", json=body)
-        except httpx.HTTPError as error:
-            raise ProviderUnavailable(f"{self.name}: {type(error).__name__}") from None
+        deadline = time.time() + MAX_WAIT_SECONDS
+        while True:
+            try:
+                response = await self._client.post("/chat/completions", json=body)
+            except httpx.HTTPError as error:
+                raise ProviderUnavailable(f"{self.name}: {type(error).__name__}") from None
+            if response.status_code not in (429, 503) or time.time() >= deadline:
+                break
+            await asyncio.sleep(min(_retry_after(response), max(0.0, deadline - time.time())))
         if response.status_code in (401, 403, 429) or response.status_code >= 500:
             raise ProviderUnavailable(f"{self.name}: HTTP {response.status_code}")
         if response.status_code >= 400:
