@@ -344,11 +344,11 @@ export function GameLobby({ start = "circle" }: { start?: "circle" | "line" }) {
       </div>
 
       {stage === "circle" ? (
-        <div className="relative z-[200] mt-2 flex flex-col items-center gap-4 text-center">
+        <div className="relative z-[200] mt-6 flex flex-col items-center gap-5 text-center">
           <button
             type="button"
             onClick={walkIntoLine}
-            className="pixel-button text-2xl"
+            className="pixel-button big text-[1.7rem]"
           >
             Start your trial
           </button>
