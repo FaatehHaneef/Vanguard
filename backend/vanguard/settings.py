@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     # OpenAI-compatible providers by name (local runs only), for example
     # {"ollama": {"base_url": "http://localhost:11434/v1", "model": "qwen2.5:7b"}}.
     # Each name must also be listed in enabled_providers.
-    openai_compatible: dict[str, dict[str, str]] = {}
+    openai_compatible: dict[str, dict[str, str | list[str]]] = {}
 
     # Where the worker may send the browser; anything else is blocked by the gate. Every
     # catalog site (built-in or custom) is always allowed (vanguard.origins); list only

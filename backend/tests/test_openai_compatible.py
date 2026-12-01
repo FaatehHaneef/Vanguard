@@ -130,3 +130,32 @@ def test_a_rate_limit_is_waited_out(monkeypatch):
 
     reply = asyncio.run(provider(handler).next_action(REQUEST))
     assert reply.action is not None and reply.action.key == "Tab"
+
+
+def test_a_rate_limited_key_is_passed_over(monkeypatch):
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get("authorization"))
+        if request.headers.get("authorization") == "Bearer first":
+            return httpx.Response(429)
+        call = {"name": "press", "arguments": json.dumps({"key": "Tab"})}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"tool_calls": [{"function": call}]}}]}
+        )
+
+    keys = ["first", "second"]
+    transport = httpx.MockTransport(handler)
+    p = OpenAICompatibleProvider(
+        "local", "http://x.test/v1", "m", api_key=keys, transport=transport
+    )
+    reply = asyncio.run(p.next_action(REQUEST))
+    assert reply.action.key == "Tab" and seen == ["Bearer first", "Bearer second"]
+
+
+def test_several_key_names(monkeypatch):
+    from vanguard.providers import _api_key
+
+    monkeypatch.setenv("K_ONE", "a")
+    monkeypatch.setenv("K_TWO", "b")
+    assert _api_key({"api_key_env": ["K_ONE", "K_TWO", "K_MISSING"]}) == ["a", "b"]
