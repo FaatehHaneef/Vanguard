@@ -45,7 +45,7 @@ Everything starts with `docker compose up`: the database, the API with the worke
 
 | Component | Code | Responsibility | AI? |
 |---|---|---|---|
-| Agent loop | `backend/vanguard/agent/` | Observe → ask the model for up to four actions → gate → verify → execute → record; stop on success, giving up, being stuck or the step limit | **AI** (the model proposes) |
+| Agent loop | `backend/vanguard/agent/` | Observe → ask the model for up to four actions → gate → verify → execute → record; stop on success, giving up, being stuck, running out of patience (3 refused actions, as a real user would stop) or the step limit (15 by default; 12 in the evaluation batches) | **AI** (the model proposes) |
 | Model providers | `backend/vanguard/providers/` | Gemini with forced function calling and key rotation; any OpenAI-compatible API (Groq); waits out rate limits; records "model unavailable" openly | **AI** (calls) |
 | Action gate | `backend/vanguard/gate/`, `backend/vanguard/rules/` | Refuses actions outside the persona's limits (H1, H4a, H4b) and unsafe navigation (S0), and tells the agent why | Deterministic |
 | Verifier | `backend/vanguard/verifier.py` | A second model call judges each proposed action against the persona (method 4) | **AI** |
