@@ -193,7 +193,7 @@ export function SitePicker() {
       <div className="grid gap-12">
         <section aria-labelledby="where">
           <SectionTitle id="where" number={1} title="Where do they go?" />
-          <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
             {sites.map((entry) => {
               const [tagline, traps] = splitDescription(entry.description);
               return (
@@ -209,17 +209,16 @@ export function SitePicker() {
                     <SiteCover siteId={entry.id} />
                   </span>
                   <span className="pick tag amber big absolute right-3 top-3">Chosen</span>
-                  <span className="grid gap-2 p-4">
-                    <span className="font-display text-xl font-bold text-parchment">
+                  <span className="grid content-start gap-2 p-4">
+                    <span className="font-display text-lg font-bold leading-tight text-parchment">
                       {entry.name}
                     </span>
-                    <span className="text-sm text-parchment/85">{tagline}</span>
-                    {traps ? (
-                      <span className="flex items-start gap-2 text-sm text-mist">
-                        <PixelIcon {...ICONS.trap} size={14} className="mt-0.5" />
-                        <span>{traps}</span>
+                    <span className="flex items-start gap-2 text-sm text-mist">
+                      <PixelIcon {...ICONS.trap} size={14} className="mt-0.5" />
+                      <span className="line-clamp-2" title={traps || tagline}>
+                        {traps || tagline}
                       </span>
-                    ) : null}
+                    </span>
                   </span>
                 </label>
               );
@@ -228,13 +227,13 @@ export function SitePicker() {
               <span className="block aspect-[16/9] border-b-[3px] border-night">
                 <SiteCover siteId="your-own-site" />
               </span>
-              <span className="grid gap-2 p-4">
-                <span className="flex items-center gap-2 font-display text-xl font-bold text-parchment">
-                  <PixelIcon {...ICONS.plus} size={16} />
+              <span className="grid content-start gap-2 p-4">
+                <span className="flex items-center gap-2 font-display text-lg font-bold leading-tight text-parchment">
+                  <PixelIcon {...ICONS.plus} size={14} />
                   Your own site
                 </span>
-                <span className="text-sm text-parchment/85">
-                  Add any website and its tasks in the studio. It appears here once saved.
+                <span className="line-clamp-2 text-sm text-mist">
+                  Add any website and its tasks in the studio.
                 </span>
               </span>
             </Link>
@@ -276,9 +275,8 @@ export function SitePicker() {
                   checked={entry.id === option}
                   onChange={() => setOption(entry.id)}
                 />
-                <span className="flex items-center justify-between gap-2">
+                <span className="flex h-10 items-center">
                   <PixelIcon {...ICONS[ICON_FOR[entry.id]]} size={30} />
-                  {entry.id === "compare" ? <span className="tag moss">Best for a demo</span> : null}
                 </span>
                 <span className="font-display text-lg font-bold text-parchment">
                   {entry.label}
