@@ -21,7 +21,7 @@ def store():
     return store
 
 
-def run(store, persona_id, enforcement, script, stuck_after=5, max_steps=20):
+def run(store, persona_id, enforcement, script, stuck_after=5, max_steps=20, patience=None):
     config = RunConfig(
         site_id=SITE.id,
         task_id=TASK.id,
@@ -43,6 +43,7 @@ def run(store, persona_id, enforcement, script, stuck_after=5, max_steps=20):
             allowed_origins=[SITE.origin],
             max_steps=max_steps,
             stuck_after=stuck_after,
+            give_up_after_refusals=patience,
         )
     )
 
@@ -74,6 +75,20 @@ def test_stuck_is_detected(store):
     script = [Action(tool="press", key="Escape")] * 10
     summary = run(store, "keyboard-only", [EnforcementOption.GATE], script, stuck_after=3)
     assert summary.outcome is RunOutcome.STUCK and summary.steps == 3
+
+
+def test_patience_ends_the_run_after_repeated_refusals(store):
+    """Like a real user, the persona stops after a few refused attempts."""
+    script = [Action(tool="click", ref="e0", rationale="choose the time")] * 10
+    summary = run(store, "keyboard-only", [EnforcementOption.GATE], script, patience=3)
+    assert summary.outcome is RunOutcome.GAVE_UP
+    assert summary.steps == 3 and summary.blocked == 3
+
+
+def test_without_patience_refusals_go_on_until_another_limit(store):
+    script = [Action(tool="click", ref="e0", rationale="choose the time")] * 10
+    summary = run(store, "keyboard-only", [EnforcementOption.GATE], script, patience=0)
+    assert summary.outcome is RunOutcome.STUCK and summary.blocked == 5
 
 
 def test_unsafe_navigation_is_blocked_for_control(store):

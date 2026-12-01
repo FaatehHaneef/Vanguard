@@ -103,4 +103,5 @@ async def execute(
         allowed_origins=origins.allowed_origins(settings),
         max_steps=config.max_steps or settings.max_steps_per_run,
         stuck_after=settings.stuck_after_steps,
+        give_up_after_refusals=settings.give_up_after_refusals,
     )

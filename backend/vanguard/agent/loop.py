@@ -55,6 +55,7 @@ async def run_once(
     allowed_origins: list[str],
     max_steps: int,
     stuck_after: int,
+    give_up_after_refusals: int | None = None,
 ) -> RunSummary:
     gate = ActionGate(persona, config.enforcement)
     use_verifier = EnforcementOption.VERIFIER in config.enforcement
@@ -120,7 +121,9 @@ async def run_once(
                 history.append(step)
                 index += 1
 
-                outcome = await _outcome(step, result, task, executor, history, stuck_after)
+                outcome = await _outcome(
+                    step, result, task, executor, history, stuck_after, give_up_after_refusals
+                )
                 if outcome is not None:
                     return store.finish_run(run_id, outcome)
                 if not _continue_call(step):
@@ -235,6 +238,7 @@ async def _outcome(
     executor: Executor,
     history: list[StepRecord],
     stuck_after: int,
+    give_up_after_refusals: int | None = None,
 ) -> RunOutcome | None:
     """How the run ends after this step, or None when it goes on."""
     action = step.proposed
@@ -253,4 +257,17 @@ async def _outcome(
         return RunOutcome.SUCCESS
     if is_stuck(history, stuck_after):
         return RunOutcome.STUCK
+    if give_up_after_refusals and _refusals(history) >= give_up_after_refusals:
+        # Patience: a real user stops after a few refused attempts rather than trying
+        # until the step limit.
+        return RunOutcome.GAVE_UP
     return None
+
+
+def _refusals(history: list[StepRecord]) -> int:
+    """Actions refused so far, by the gate or the verifier."""
+    return sum(
+        1
+        for step in history
+        if not step.gate.allowed or (step.verifier is not None and not step.verifier.allowed)
+    )
