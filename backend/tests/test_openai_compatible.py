@@ -39,7 +39,11 @@ def test_tool_call_becomes_an_action():
     assert [t["function"]["name"] for t in seen["tools"]] == ["press", "click"]
 
 
-def test_bad_replies_and_outages():
+def test_bad_replies_and_outages(monkeypatch):
+    from vanguard.providers import openai_compatible
+
+    monkeypatch.setattr(openai_compatible, "MAX_WAIT_SECONDS", 0)
+
     def no_call(request):
         return httpx.Response(200, json={"choices": [{"message": {"content": "hi"}}]})
 
@@ -98,3 +102,31 @@ def test_several_tool_calls_become_several_actions():
     reply = asyncio.run(provider(handler).next_action(request))
     assert [action.key for action in reply.actions] == ["Tab", "Tab"]
     assert reply.action.key == "Tab"
+
+
+def test_the_key_can_come_from_a_named_variable(monkeypatch):
+    from vanguard.providers import _api_key
+
+    monkeypatch.setenv("TEST_PROVIDER_KEY", "abc123")
+    assert _api_key({"api_key_env": "TEST_PROVIDER_KEY"}) == "abc123"
+    assert _api_key({"api_key": "direct"}) == "direct"
+    assert _api_key({}) == ""
+
+
+def test_a_rate_limit_is_waited_out(monkeypatch):
+    from vanguard.providers import openai_compatible
+
+    monkeypatch.setattr(openai_compatible, "DEFAULT_RETRY_SECONDS", 0.01)
+    replies = iter([httpx.Response(429, headers={"retry-after": "bad"}), None])
+
+    def handler(request):
+        reply = next(replies)
+        if reply is not None:
+            return reply
+        call = {"name": "press", "arguments": json.dumps({"key": "Tab"})}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"tool_calls": [{"function": call}]}}]}
+        )
+
+    reply = asyncio.run(provider(handler).next_action(REQUEST))
+    assert reply.action is not None and reply.action.key == "Tab"

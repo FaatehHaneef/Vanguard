@@ -11,6 +11,23 @@ from .base import JsonReply, ModelReply, ModelRequest, Provider, ProviderUnavail
 from .fake import ScriptedProvider
 
 
+def _api_key(config: dict) -> str:
+    """The provider's key: given directly ("api_key"), or named by "api_key_env" and read
+    from the environment or the repository's .env file, so the key needs no JSON quoting."""
+    if config.get("api_key"):
+        return config["api_key"]
+    name = config.get("api_key_env")
+    if not name:
+        return ""
+    import os
+
+    from dotenv import dotenv_values
+
+    from vanguard.settings import REPO_ROOT
+
+    return os.environ.get(name) or dotenv_values(REPO_ROOT / ".env").get(name) or ""
+
+
 def make_provider(name: str, settings: Settings) -> Provider:
     if name not in settings.enabled_providers:
         raise ProviderUnavailable(f"Provider {name!r} is not enabled in this deployment.")
@@ -28,7 +45,7 @@ def make_provider(name: str, settings: Settings) -> Provider:
             name,
             base_url=config["base_url"],
             model=config["model"],
-            api_key=config.get("api_key", ""),
+            api_key=_api_key(config),
         )
     raise ProviderUnavailable(f"Provider {name!r} is not implemented yet.")
 
