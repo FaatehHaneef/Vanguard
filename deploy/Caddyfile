@@ -1,0 +1,11 @@
+# HTTPS for the web app and the API on one public name (deploy/compose.prod.yml).
+{$VANGUARD_HOST} {
+	encode gzip
+	# The API, without its /api prefix: /api/runs -> api:8000/runs
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

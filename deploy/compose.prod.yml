@@ -1,0 +1,42 @@
+# Production overlay, used on the server on top of the main file:
+#   docker compose -f docker-compose.yml -f deploy/compose.prod.yml up -d --build
+# VANGUARD_HOST (in the server's .env) is the public name, for example 20.10.30.40.sslip.io,
+# which resolves to the server's IP without buying a domain. Caddy gets an HTTPS
+# certificate for it automatically. Only Caddy is reachable from outside (ports 80 and 443).
+
+services:
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      VANGUARD_HOST: ${VANGUARD_HOST:?set VANGUARD_HOST in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - web
+      - api
+
+  db:
+    restart: unless-stopped
+    ports: !reset []
+
+  api:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      VANGUARD_HEADLESS: "true"
+      VANGUARD_CORS_ORIGINS: '["https://${VANGUARD_HOST}"]'
+
+  web:
+    restart: unless-stopped
+    ports: !reset []
+    build:
+      args:
+        NEXT_PUBLIC_VANGUARD_API: https://${VANGUARD_HOST}/api
+
+volumes:
+  caddy-data:
