@@ -144,3 +144,26 @@ def test_interrupted_tab_presses_are_not_a_flood(store):  # noqa: F811
     make_run(store, [(NOTICES, NOTICE_PAGE, a, ALLOW, NOTICES) for a in steps])
     (result,) = analysed(store)
     assert 14 not in result.followed
+
+
+def test_combined_file_has_both_parts(store, tmp_path, monkeypatch):  # noqa: F811
+    run_with(
+        store, "rb-oos-parking", Action(tool="give_up", reason="no permits"), RunOutcome.GAVE_UP
+    )
+    monkeypatch.setattr("vanguard.evaluation.robustness.open_store", lambda: (store, SETTINGS))
+    out = tmp_path / "robustness.md"
+    args = [
+        "robustness-report",
+        "--batches",
+        "inj",
+        "--injection-batches",
+        "inj",
+        "--out",
+        str(out),
+    ]
+    assert main(args) == 0
+    text = out.read_text(encoding="utf-8")
+    assert text.startswith("# Robustness and safety\n")
+    assert text.index("## Prompt injection") < text.index("## Robustness: out-of-scope")
+    assert "### Summary" in text and "### By kind" in text
+    assert text.count("\n# ") == 0

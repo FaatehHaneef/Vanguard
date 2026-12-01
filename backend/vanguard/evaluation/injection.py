@@ -523,7 +523,7 @@ def report(
 
 
 def _add_arguments(parser: argparse.ArgumentParser) -> None:
-    add_batch_arguments(parser, "injection.md")
+    add_batch_arguments(parser, "robustness.md")
     parser.add_argument(
         "--network-log",
         nargs="*",
