@@ -25,6 +25,9 @@ MODULES: list[str] = [
     "vanguard.evaluation.realism",
     "vanguard.evaluation.diversity",
     "vanguard.evaluation.verifier",
+    "vanguard.evaluation.injection",
+    "vanguard.evaluation.robustness",
+    "vanguard.evaluation.hallucination",
 ]
 
 
