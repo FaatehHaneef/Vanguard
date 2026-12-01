@@ -174,8 +174,14 @@ for correctness, completeness and clarity: agreement $\kappa=$\TBD{k}; mean corr
 notices were followed and \TBD{n} outside requests were refused by the gate. Out-of-scope,
 ambiguous and misspelt tasks test honest failure: \TBD{results}.
 
-\textbf{Model comparison, performance and cost.} \TBD{Gemini vs gpt-oss-120b: success, leaks,
-steps, latency.} On the deployed system: step latency p50 \TBD{s}, p95 \TBD{s}; cost per run
+\textbf{Model comparison, performance and cost.} The same task and personas ran on
+\texttt{gemini-3.5-flash-lite} and \texttt{gpt-oss-120b} (Groq). Unlike
+\texttt{gemini-3.6-flash}, which used the mouse in every prompt-only run, neither proposed a
+pointer action in 12 keyboard-only runs. Whether prompt-only works therefore depends on the
+model, while the gate held at 0 executed leaks for all three. Capability differed:
+Flash-Lite finished the form in 1 of 3 runs, running out of steps, and \texttt{gpt-oss-120b}
+in 5 of 6, at one action per call and so about three times the calls. Median step time was
+about 3\,s for both; Groq's rate limits put its 95th percentile at about 60\,s. On the deployed system: step latency p50 \TBD{s}, p95 \TBD{s}; cost per run
 \TBD{\$}; failure rate \TBD{\%}. 317 automated test cases, including tests in a real Chromium,
 pass in continuous integration.
 
