@@ -58,33 +58,48 @@ class OpenAICompatibleProvider:
         name: str,
         base_url: str,
         model: str,
-        api_key: str = "",
+        api_key: str | list[str] = "",
         temperature: float = 0.7,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
         self.name = name
         self.model = model
         self.temperature = temperature
-        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        # One or more keys (for example from different accounts). A key that is rate
+        # limited is passed over for the next one before any waiting.
+        self.keys = [key for key in ([api_key] if isinstance(api_key, str) else api_key) if key]
+        self._next = 0
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/"),
-            headers=headers,
             timeout=TIMEOUT_SECONDS,
             transport=transport,
         )
+
+    def _headers(self) -> dict:
+        if not self.keys:
+            return {}
+        return {"Authorization": f"Bearer {self.keys[self._next % len(self.keys)]}"}
 
     async def _post(self, body: dict) -> tuple[dict, float]:
         """POST a chat completion. A rate limit (429) or a busy server (503) is waited
         out, honouring Retry-After, for up to MAX_WAIT_SECONDS before giving up."""
         started = time.perf_counter()
         deadline = time.time() + MAX_WAIT_SECONDS
+        tried = 0
         while True:
             try:
-                response = await self._client.post("/chat/completions", json=body)
+                response = await self._client.post(
+                    "/chat/completions", json=body, headers=self._headers()
+                )
             except httpx.HTTPError as error:
                 raise ProviderUnavailable(f"{self.name}: {type(error).__name__}") from None
             if response.status_code not in (429, 503) or time.time() >= deadline:
                 break
+            self._next += 1  # try the next key first
+            tried += 1
+            if tried < len(self.keys):
+                continue
+            tried = 0
             await asyncio.sleep(min(_retry_after(response), max(0.0, deadline - time.time())))
         if response.status_code in (401, 403, 429) or response.status_code >= 500:
             raise ProviderUnavailable(f"{self.name}: HTTP {response.status_code}")

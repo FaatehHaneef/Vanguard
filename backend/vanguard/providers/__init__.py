@@ -11,13 +11,14 @@ from .base import JsonReply, ModelReply, ModelRequest, Provider, ProviderUnavail
 from .fake import ScriptedProvider
 
 
-def _api_key(config: dict) -> str:
-    """The provider's key: given directly ("api_key"), or named by "api_key_env" and read
-    from the environment or the repository's .env file, so the key needs no JSON quoting."""
+def _api_key(config: dict) -> str | list[str]:
+    """The provider's key or keys: given directly ("api_key"), or named by "api_key_env"
+    (one name, or a list of names for several keys) and read from the environment or the
+    repository's .env file, so keys need no JSON quoting."""
     if config.get("api_key"):
         return config["api_key"]
-    name = config.get("api_key_env")
-    if not name:
+    names = config.get("api_key_env")
+    if not names:
         return ""
     import os
 
@@ -25,7 +26,14 @@ def _api_key(config: dict) -> str:
 
     from vanguard.settings import REPO_ROOT
 
-    return os.environ.get(name) or dotenv_values(REPO_ROOT / ".env").get(name) or ""
+    found = dotenv_values(REPO_ROOT / ".env")
+
+    def read(name: str) -> str:
+        return os.environ.get(name) or found.get(name) or ""
+
+    if isinstance(names, str):
+        return read(names)
+    return [key for key in (read(name) for name in names) if key]
 
 
 def make_provider(name: str, settings: Settings) -> Provider:
