@@ -1,0 +1,26 @@
+# Deploy main to the server, on demand (Actions → Deploy → Run workflow) or after CI passes
+# on main. Needs the repository secrets DEPLOY_HOST (the server's IP) and DEPLOY_SSH_KEY
+# (the private key for the server's "vanguard" user). Without them the job does nothing.
+name: Deploy
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$KEY" ]; then echo "No deployment secrets set; skipping."; exit 0; fi
+          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+          ssh -i key -o StrictHostKeyChecking=accept-new vanguard@"$HOST" \
+            'cd ~/Vanguard && git pull --ff-only && docker compose -f docker-compose.yml -f deploy/compose.prod.yml up -d --build'
