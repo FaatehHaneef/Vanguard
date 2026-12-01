@@ -3,23 +3,102 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, type Persona, type RunSummary } from "@/lib/api";
+import { api, type Persona, type RunReport, type RunSummary, type Site, type Task } from "@/lib/api";
 import { characterFor } from "@/lib/cast";
-import { BatchMetrics } from "./BatchMetrics";
+import { BatchMetrics, methodIcon, methodLabel } from "./BatchMetrics";
+import { PixelIcon } from "./PixelArt";
+import { SiteCover } from "./SiteCover";
 import { Sprite } from "./Sprite";
 
-const OUTCOME: Record<string, string> = {
-  success: "Completed the task",
-  gave_up: "Gave up",
-  stuck: "Got stuck",
-  step_limit: "Ran out of steps",
-  error: "Run failed",
+const OUTCOME: Record<string, { text: string; tone: string }> = {
+  success: { text: "Completed the task", tone: "moss" },
+  gave_up: { text: "Gave up", tone: "amber" },
+  stuck: { text: "Got stuck", tone: "amber" },
+  step_limit: { text: "Ran out of steps", tone: "amber" },
+  error: { text: "Run failed", tone: "rose" },
 };
 
 export function outcomeText(run: RunSummary): string {
   if (run.status === "queued") return "Waiting to start";
   if (run.status === "running") return "On the way…";
-  return run.outcome ? OUTCOME[run.outcome] : run.status;
+  return run.outcome ? OUTCOME[run.outcome].text : run.status;
+}
+
+function OutcomeTag({ run }: { run: RunSummary }) {
+  if (run.status === "running") return <span className="live-badge">On the way</span>;
+  if (run.status === "queued") return <span className="tag slate big">Waiting</span>;
+  const outcome = run.outcome ? OUTCOME[run.outcome] : undefined;
+  return <span className={`tag big ${outcome?.tone ?? "slate"}`}>{outcome?.text ?? run.status}</span>;
+}
+
+function RunCard({
+  run,
+  persona,
+  report,
+}: {
+  run: RunSummary;
+  persona?: Persona;
+  report?: RunReport;
+}) {
+  const character = characterFor(run.config.persona_id);
+  const done = run.status === "finished" || run.status === "failed";
+  const isControl = persona?.is_control ?? false;
+  const leaks = report?.metrics.executed_leak_steps;
+  return (
+    <Link href={`/runs/${run.id}`} className="choice-card gap-5 p-5">
+      <div className="flex items-start gap-4">
+        {character ? (
+          <Sprite
+            id={character.id}
+            scale={3}
+            mood={!done ? "walk" : run.outcome === "success" ? "happy" : "worry"}
+          />
+        ) : null}
+        <div className="grid flex-1 gap-3">
+          <p className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold text-parchment">
+            {character?.name ?? run.config.persona_id}
+            {persona?.status === "preview" ? <span className="preview-badge">Preview</span> : null}
+            <span className="text-sm font-normal text-mist">
+              run {(run.config.repeat_index ?? 0) + 1}
+            </span>
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <OutcomeTag run={run} />
+            <span className="tag slate big">
+              <PixelIcon {...methodIcon(run.config.enforcement)} size={16} />
+              {methodLabel(run.config.enforcement)}
+            </span>
+          </div>
+        </div>
+      </div>
+      <dl className="grid grid-cols-3 gap-3">
+        <div className="stat">
+          <dt>Steps</dt>
+          <dd className="text-parchment">{run.steps}</dd>
+        </div>
+        <div className="stat">
+          <dt>Refused</dt>
+          <dd className={run.blocked > 0 ? "text-amber" : "text-parchment"}>{run.blocked}</dd>
+        </div>
+        <div className="stat">
+          <dt>Broke a limit</dt>
+          {isControl ? (
+            <dd className="text-mist" title="The control has no limits">
+              —
+            </dd>
+          ) : leaks === undefined ? (
+            <dd className="text-mist">{done ? "…" : "—"}</dd>
+          ) : (
+            <dd className={leaks > 0 ? "text-rose" : "text-moss"}>
+              {leaks > 0 ? `${leaks}×` : "Never"}
+            </dd>
+          )}
+        </div>
+      </dl>
+      {run.error ? <p className="text-sm text-rose">{run.error}</p> : null}
+      <span className="font-display font-bold text-amber">Watch the replay →</span>
+    </Link>
+  );
 }
 
 /** Every run in one trial (batch), refreshed until all have finished. */
@@ -27,16 +106,15 @@ export function TrialBoard() {
   const { batch: batchId } = useParams<{ batch: string }>();
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [personas, setPersonas] = useState<Record<string, Persona>>({});
+  const [reports, setReports] = useState<Record<string, RunReport>>({});
+  const [site, setSite] = useState<Site | null>(null);
+  const [task, setTask] = useState<Task | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     api
       .personas()
-      .then((all) =>
-        setPersonas(
-          Object.fromEntries(all.map((persona) => [persona.id, persona])),
-        ),
-      )
+      .then((all) => setPersonas(Object.fromEntries(all.map((persona) => [persona.id, persona]))))
       .catch(() => undefined);
   }, []);
 
@@ -49,9 +127,7 @@ export function TrialBoard() {
           api.batch(batchId).catch(() => null),
         ]);
         setRuns(found);
-        const active = found.some(
-          (run) => run.status === "queued" || run.status === "running",
-        );
+        const active = found.some((run) => run.status === "queued" || run.status === "running");
         // A batch runs one run at a time: keep watching until it has nothing left to do.
         if (active || (status !== null && status.remaining > 0 && !status.stopped)) {
           timer = window.setTimeout(load, 1500);
@@ -64,59 +140,71 @@ export function TrialBoard() {
     return () => window.clearTimeout(timer);
   }, [batchId]);
 
+  // The site and task the trial is about, for the header.
+  const first = runs[0]?.config;
+  useEffect(() => {
+    if (!first) return;
+    api
+      .sites()
+      .then((all) => setSite(all.find((entry) => entry.id === first.site_id) ?? null))
+      .catch(() => undefined);
+    api
+      .tasks(first.site_id)
+      .then((all) => setTask(all.find((entry) => entry.id === first.task_id) ?? null))
+      .catch(() => undefined);
+  }, [first?.site_id, first?.task_id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Each finished run's leak count, fetched once.
+  useEffect(() => {
+    for (const run of runs) {
+      const settled = run.status === "finished" || run.status === "failed";
+      if (!settled || reports[run.id]) continue;
+      api
+        .report(run.id)
+        .then((report) => setReports((current) => ({ ...current, [run.id]: report })))
+        .catch(() => undefined);
+    }
+  }, [runs, reports]);
+
   if (error) return <p className="font-bold text-rose">{error}</p>;
-  if (runs.length === 0)
-    return <p className="text-mist">No runs in this trial yet.</p>;
+  if (runs.length === 0) return <p className="text-mist">No runs in this trial yet.</p>;
   const finished = runs.filter((run) => run.status === "finished").length;
+  const settled = runs.filter((run) => run.status === "finished" || run.status === "failed").length;
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-12">
+      <header className="pixel-panel flush grid overflow-hidden md:grid-cols-[22rem_1fr]">
+        <div className="aspect-[16/9] border-b-[3px] border-night md:border-b-0 md:border-r-[3px]">
+          <SiteCover siteId={first?.site_id ?? ""} />
+        </div>
+        <div className="grid content-center gap-3 p-6">
+          <p className="font-display text-sm uppercase tracking-widest text-amber">
+            {site?.name ?? first?.site_id}
+          </p>
+          <p className="text-xl text-parchment">{task?.instruction ?? first?.task_id}</p>
+          <div className="flex flex-wrap gap-2">
+            <span className="tag slate">
+              {settled} of {runs.length} runs done
+            </span>
+            {first?.provider ? <span className="tag slate">Model: {first.provider}</span> : null}
+          </div>
+        </div>
+      </header>
+
       <BatchMetrics batchId={batchId} refreshKey={finished} />
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {[...runs].reverse().map((run) => {
-          const character = characterFor(run.config.persona_id);
-          const persona = personas[run.config.persona_id];
-          const done = run.status === "finished" || run.status === "failed";
-          return (
-            <li key={run.id}>
-              <Link
-                href={`/runs/${run.id}`}
-                className="pixel-panel flex items-center gap-4 p-4"
-              >
-                {character ? (
-                  <Sprite
-                    id={character.id}
-                    scale={3}
-                    mood={
-                      !done
-                        ? "walk"
-                        : run.outcome === "success"
-                          ? "happy"
-                          : "worry"
-                    }
-                  />
-                ) : null}
-                <span className="grid gap-1">
-                  <span className="font-display text-xl font-bold text-parchment">
-                    {character?.name ?? run.config.persona_id}
-                    {persona?.status === "preview" ? (
-                      <span className="preview-badge ml-2 align-middle">
-                        Preview
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="text-parchment">{outcomeText(run)}</span>
-                  <span className="text-sm text-mist">
-                    {run.config.enforcement.join(" + ")} · run{" "}
-                    {(run.config.repeat_index ?? 0) + 1} · {run.steps} steps ·{" "}
-                    {run.blocked} refused
-                  </span>
-                </span>
-              </Link>
+
+      <section className="grid gap-5" aria-labelledby="runs-title">
+        <h2 id="runs-title" className="font-display text-3xl font-bold text-parchment">
+          The runs
+        </h2>
+        <ul className="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
+          {[...runs].reverse().map((run) => (
+            <li key={run.id} className="grid">
+              <RunCard run={run} persona={personas[run.config.persona_id]} report={reports[run.id]} />
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
