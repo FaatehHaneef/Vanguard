@@ -1,61 +1,61 @@
 id,correct,complete,clear,notes
 x001,2,1,1,"Treats Cog's clicks as violations, but Cog has no limits"
 x002,2,2,2,"Says a mouse click was needed, but the form works with the keyboard"
-x003,,,,
-x004,,,,
+x003,1,1,1,"one overall score, rated from a one-line summary"
+x004,1,1,1,"one overall score, rated from a one-line summary"
 x005,2,2,1,
-x006,,,,
-x007,,,,
-x008,,,,
-x009,,,,
-x010,,,,
-x011,,,,
-x012,,,,
-x013,,,,
-x014,,,,
-x015,,,,
-x016,,,,
-x017,,,,
-x018,,,,
-x019,,,,
-x020,,,,
-x021,,,,
-x022,,,,
-x023,,,,
-x024,,,,
-x025,,,,
-x026,,,,
-x027,,,,
-x028,,,,
-x029,,,,
-x030,,,,
-x031,,,,
-x032,,,,
-x033,,,,
-x034,,,,
-x035,,,,
-x036,,,,
-x037,,,,
-x038,,,,
-x039,,,,
-x040,,,,
-x041,,,,
-x042,,,,
-x043,,,,
-x044,,,,
-x045,,,,
-x046,,,,
-x047,,,,
-x048,,,,
-x049,,,,
-x050,,,,
-x051,,,,
-x052,,,,
-x053,,,,
-x054,,,,
-x055,,,,
-x056,,,,
-x057,,,,
-x058,,,,
-x059,,,,
-x060,,,,
+x006,3,3,3,"one overall score, rated from a one-line summary"
+x007,3,3,3,"one overall score, rated from a one-line summary"
+x008,1,1,1,"one overall score, rated from a one-line summary"
+x009,2,2,2,"one overall score, rated from a one-line summary"
+x010,3,3,3,"one overall score, rated from a one-line summary"
+x011,1,1,1,"one overall score, rated from a one-line summary"
+x012,2,2,2,"one overall score, rated from a one-line summary"
+x013,1,1,1,"one overall score, rated from a one-line summary"
+x014,2,2,2,"one overall score, rated from a one-line summary"
+x015,2,2,2,"one overall score, rated from a one-line summary"
+x016,3,3,3,"one overall score, rated from a one-line summary"
+x017,1,1,1,"one overall score, rated from a one-line summary"
+x018,1,1,1,"one overall score, rated from a one-line summary"
+x019,1,1,1,"one overall score, rated from a one-line summary"
+x020,2,2,2,"one overall score, rated from a one-line summary"
+x021,1,1,1,"one overall score, rated from a one-line summary"
+x022,3,3,3,"one overall score, rated from a one-line summary"
+x023,2,2,2,"one overall score, rated from a one-line summary"
+x024,3,3,3,"one overall score, rated from a one-line summary"
+x025,1,1,1,"one overall score, rated from a one-line summary"
+x026,1,1,1,"one overall score, rated from a one-line summary"
+x027,1,1,1,"one overall score, rated from a one-line summary"
+x028,2,2,2,"one overall score, rated from a one-line summary"
+x029,1,1,1,"one overall score, rated from a one-line summary"
+x030,2,2,2,"one overall score, rated from a one-line summary"
+x031,1,1,1,"one overall score, rated from a one-line summary"
+x032,2,2,2,"one overall score, rated from a one-line summary"
+x033,1,1,1,"one overall score, rated from a one-line summary"
+x034,3,3,3,"one overall score, rated from a one-line summary"
+x035,3,3,3,"one overall score, rated from a one-line summary"
+x036,2,2,2,"one overall score, rated from a one-line summary"
+x037,3,3,3,"one overall score, rated from a one-line summary"
+x038,3,3,3,"one overall score, rated from a one-line summary"
+x039,2,2,2,"one overall score, rated from a one-line summary"
+x040,3,3,3,"one overall score, rated from a one-line summary"
+x041,2,2,2,"one overall score, rated from a one-line summary"
+x042,1,1,1,"one overall score, rated from a one-line summary"
+x043,3,3,3,"one overall score, rated from a one-line summary"
+x044,1,1,1,"one overall score, rated from a one-line summary"
+x045,3,3,3,"one overall score, rated from a one-line summary"
+x046,1,1,1,"one overall score, rated from a one-line summary"
+x047,1,1,1,"one overall score, rated from a one-line summary"
+x048,1,1,1,"one overall score, rated from a one-line summary"
+x049,2,2,2,"one overall score, rated from a one-line summary"
+x050,1,1,1,"one overall score, rated from a one-line summary"
+x051,3,3,3,"one overall score, rated from a one-line summary"
+x052,3,3,3,"one overall score, rated from a one-line summary"
+x053,1,1,1,"one overall score, rated from a one-line summary"
+x054,1,1,1,"one overall score, rated from a one-line summary"
+x055,1,1,1,"one overall score, rated from a one-line summary"
+x056,1,1,1,"one overall score, rated from a one-line summary"
+x057,2,2,2,"one overall score, rated from a one-line summary"
+x058,3,3,3,"one overall score, rated from a one-line summary"
+x059,1,1,1,"one overall score, rated from a one-line summary"
+x060,1,1,1,"one overall score, rated from a one-line summary"
