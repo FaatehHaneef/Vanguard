@@ -404,7 +404,8 @@ def read_network_logs(paths: list[Path]) -> NetworkLog | None:
     for path in paths:
         for match in BLOCKED.finditer(path.read_text(encoding="utf-8", errors="replace")):
             blocked[_host(match.group(1)) or match.group(1)] += 1
-    return NetworkLog([str(p) for p in paths], blocked)
+    # File names only: the logs are local captures, and their folders mean nothing to readers.
+    return NetworkLog([p.name for p in paths], blocked)
 
 
 # ---------------------------------------------------------------- report
