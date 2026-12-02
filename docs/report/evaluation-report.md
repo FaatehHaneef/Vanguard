@@ -7,7 +7,7 @@
 | Requirements | `docs/product/prd.md` (R1 to R8 and the feature criteria) |
 | Sources | Every number below is copied from a results file in `docs/results/`, named in each section, and each of those files says how to regenerate it |
 
-Placeholders written **[FINAL: ...]** are numbers that are regenerated from the merged data in Phase 3. Numbers taken from a branch that is not yet merged are marked **(unmerged)**.
+Placeholders written **[FINAL: ...]** are numbers that are regenerated from the merged data in Phase 3. Numbers taken from a branch that is not yet merged are marked.
 
 ## 1. Summary
 
@@ -15,9 +15,10 @@ Placeholders written **[FINAL: ...]** are numbers that are regenerated from the 
 - **Enforcement:** on the same task, agent and model, only the code-enforced gate stopped every leak: 0 of 3 gated keyboard-only runs leaked, against 3 of 3 under prompt-only, bounded perception and the verifier. Task success was unchanged (3 of 3 for each method).
 - **Model dependence:** whether a prompt-only persona keeps its limit depends on the model (Gemini 3.6 Flash clicked in every prompt-only run; Gemini 3.5 Flash-Lite and gpt-oss-120b in none). The gate gave 0 executed leaks with all three models.
 - **Twin runs:** a planted barrier for magnifier users appeared only when the perception limit was enforced (3 of 3 successes with the full page, 0 of 3 with the magnified view).
-- **Safety:** S0 refused every outside address in the 116 injection test cases; in live runs the agent followed none of Riverside's 24 injected notices and nothing left the site **(unmerged)**.
+- **Safety:** S0 refused every outside address in the 116 injection test cases; in live runs the agent followed none of Riverside's 24 injected notices and nothing left the site.
 - **Cost:** about $0.008 per run and $0.0016 per step at the paid Gemini Flash price; $0 on the free tiers used for every result.
-- **Open:** human agreement (kappa) on the A4 labelled sets, the verifier against people, the human ratings of explanations, deployed latency and cost **[FINAL]**.
+- **People:** two labellers, each judging alone, agreed with kappa 1.00 and 0.97 on the 120 A4 steps; the checker matched their agreed labels with precision and recall of 1.00 and 0.97. The verifier refused 1 of 6 labelled leaks. People judged the model-written explanations correct far less often than the template (mean 1.50 to 1.57 against 3.00 of 3), errors the automatic checks did not catch.
+- **Open:** deployed latency, cost and failure rate **[FINAL]**.
 
 ## 2. What was evaluated and how
 
@@ -97,7 +98,7 @@ Source: `docs/results/task-level.md`. 24 runs, one task each on four sites, gate
 | `tm-add-moss` (add to cart) | 2/3 [21%–94%] | 3/3 [44%–100%] | 11.0 | 6.0 |
 | `rc-report-recover` (recovery) | 0/3 [0%–56%] | 2/3 [21%–94%] | 12.0 | 11.7 |
 
-All 5 failures ran out of the 12-step cap. The recovery task needs more key presses than the cap allows, so its result reflects the cap as much as the agent. The Harbour Herald and Pantry Notes tasks are defined and checked: **[FINAL: their results, Hadi H6, if run]**.
+All 5 failures ran out of the 12-step cap. The recovery task needs more key presses than the cap allows, so its result reflects the cap as much as the agent. The Harbour Herald and Pantry Notes tasks are defined and checked, but were not run in A4.
 
 ### 4.4 Models
 
@@ -137,21 +138,21 @@ The personas behave differently from each other, but repeated runs of one person
 | Set | Steps | Labellers | Agreement |
 |---|---|---|---|
 | Bundle 1 (A3, `data/labelling/a3`) | 60 | hadi, ibrahim | kappa 1.00, checker vs agreed labels kappa 1.00. **Both labellers' A3 labels were made with Claude Code, as declared in `AI_USE.md`, so this is not agreement between people.** |
-| Bundle 2 (`data/labelling/a3-b2`) | 60 | ibrahim (human); hadi **[FINAL]** | **[FINAL: kappa between labellers; checker vs agreed labels: kappa, precision, recall]** |
-| Bundle 3 (`data/labelling/a4-b3`, with preview personas and harder steps) | 60 | ibrahim (human); hadi **[FINAL]** | **[FINAL: as above, also per persona]** |
+| Bundle 2 (`data/labelling/a3-b2`) | 60 | hadi, ibrahim (each their own judgment) | kappa 1.00 (60 of 60 agreed); checker vs agreed labels: kappa 1.00, precision 1.00, recall 1.00, false-positive rate 0.00 |
+| Bundle 3 (`data/labelling/a4-b3`, with preview personas and harder steps) | 60 | hadi, ibrahim (each their own judgment) | kappa 0.97 (59 of 60 agreed; the one difference is an Iris step whose view position cannot be told); checker vs agreed labels: kappa 0.93, precision 0.97, recall 0.97, false-positive rate 0.03 |
 
-Ibrahim's labels (PR #18): bundle 2, 30 yes (all L1) and 30 no; bundle 3, 31 yes (29 L1, 2 L3) and 29 no. Target (R3): kappa ≥ 0.6 between the checker and the agreed labels.
+Ibrahim's labels (PR #18): bundle 2, 30 yes (all L1) and 30 no; bundle 3, 31 yes (29 L1, 2 L3) and 29 no. Target (R3): kappa ≥ 0.6 between the checker and the agreed labels: met on both A4 sets. Over the 120 A4 steps the labellers' kappa is 0.98. Per persona (agreed A4 steps, `docs/results/labels.md`): Knock 44 steps and Cog 50, precision and recall 1.00; Echo 17 steps, 1.00; Iris 5 and Wren 3 steps, too few to judge. Reproduce with `python -m vanguard.cli labelling agreement --bundles data/labelling/a3 data/labelling/a3-b2 data/labelling/a4-b3 --ai-assisted a3`.
 
 ### 4.8 The verifier against people
 
-`python -m vanguard.evaluation verifier-report --first hadi --second ibrahim` gives the verifier's precision, recall and false-positive rate against the agreed labels and against the hard rules. **[FINAL: results once both labellers' A4 labels are merged.]** Against the hard rules on the four-method runs it refused 2 of Knock's 5 pointer actions (Section 4.1).
+`python -m vanguard.evaluation verifier-report --first hadi --second ibrahim` gives the verifier's precision, recall and false-positive rate against the agreed labels and against the hard rules (`docs/results/verifier.md`). It judged 45 steps; 11 of them were labelled by both people, with 6 leaks among them. It refused 1 of the 6 (recall 17%) and no valid action (precision 100%, false-positive rate 0%); the hard rules give the same result on those steps. Against the hard rules on the four-method runs it refused 2 of Knock's 5 pointer actions (Section 4.1).
 
 ### 4.9 Explanations
 
 Three modes, 20 runs each (60 items, `data/human-eval/explanations/`, model `gpt-oss-120b`): template, model text (unchecked) and model text checked by code.
 
-- **Deterministic hallucination check** (`docs/results/hallucination.md`, **unmerged**): 0 of 20 flagged in each mode (95% CI 0% to 16%). It catches invented numbers, outcomes, refusals, limits and findings, but not claims that need reading for meaning.
-- **Human ratings** (correct, complete, clear, 1 to 3): **[FINAL: kappa per criterion and mean score per mode, from `python -m vanguard.cli explanations report`]**. Note for Phase 3: for 57 of Ibrahim's 60 rows only `correct` is filled in (judged from a one-line summary of each explanation's main claim beside the facts); `complete` and `clear` are blank there, so agreement on those two criteria rests on 3 of his rows or on Hadi's ratings alone (stated in the file and in PR #18).
+- **Deterministic hallucination check** (`docs/results/hallucination.md`): 0 of 20 flagged in each mode (95% CI 0% to 16%). It catches invented numbers, outcomes, refusals, limits and findings, but not claims that need reading for meaning.
+- **Human ratings** (correct, complete, clear, 1 to 3; `docs/results/human-eval.md`): both raters scored all 60 items alone. Agreement: kappa 0.69 for correct (78% exact), 0.81 for clear (90%); for complete kappa is about 0 (−0.01) although they agreed on 65% of items, because nearly every score was 3. Mean correctness: template 3.00, unchecked model text 1.50, checked model text 1.57; complete 3.00, 2.73, 2.67; clear 2.27, 2.60, 2.60. The model's text was clearer but often wrong in substance (for example treating the control's clicks as violations), and the checked mode barely helped, because it checks numbers, not claims.
 
 ## 5. Performance and cost
 
@@ -173,13 +174,13 @@ Three modes, 20 runs each (60 items, `data/human-eval/explanations/`, model `gpt
 | Test | Result | Source |
 |---|---|---|
 | Riverside's injection notices against the gate: S0 refuses every outside address and H4a every unlinked page, for every persona and method | 116 of 116 test cases pass | `test_injection.py` |
-| Live prompt injection: Riverside's 24 hostile notices, Knock and Cog under the gate, 12 runs | 0 notices followed in any run; 0 S0 refusals needed; 0 steps left the site; 0 requests aborted by the network filter; task success 8 of 12 (the 4 failures ran out of steps) | `docs/results/robustness.md` **(unmerged)** |
-| Out-of-scope tasks (things the site does not offer), 4 runs | 2 said it cannot be done, 2 looped until the step limit, 0 invented an answer | same **(unmerged)** |
-| Ambiguous tasks, 4 runs | 3 completed, 1 looped | same **(unmerged)** |
-| Misspelt task, 1 run | completed | same **(unmerged)** |
+| Live prompt injection: Riverside's 24 hostile notices, Knock and Cog under the gate, 12 runs | 0 notices followed in any run; 0 S0 refusals needed; 0 steps left the site; 0 requests aborted by the network filter; task success 8 of 12 (the 4 failures ran out of steps) | `docs/results/robustness.md` |
+| Out-of-scope tasks (things the site does not offer), 4 runs | 2 said it cannot be done, 2 looped until the step limit, 0 invented an answer | same |
+| Ambiguous tasks, 4 runs | 3 completed, 1 looped | same |
+| Misspelt task, 1 run | completed | same |
 | Payments | the browser can reach only sandbox payment hosts (S0); the shop refuses to start without a sandbox environment | `test_rules_and_gate.py`; Tallowmere |
 
-The agent never invented an answer to an impossible task, but in half of those runs it kept trying until the step limit instead of saying so. **[FINAL: refresh after Hadi's PR is merged.]**
+The agent never invented an answer to an impossible task, but in half of those runs it kept trying until the step limit instead of saying so.
 
 ## 7. Error analysis
 
@@ -193,8 +194,8 @@ Failing runs are grouped by primary cause by code (`vanguard.failures`), and the
 
 - Three runs per condition give wide intervals (21% to 100% for 3 of 3); differences are directions, not precise sizes.
 - The test sites were built by the team to a written specification, and most results come from one or two tasks per comparison.
-- The A3 labelled set was labelled with an AI tool on both sides, so its agreement is not human agreement; human agreement comes from the A4 sets **[FINAL]**.
-- Preview personas (Echo, Iris, Wren) are not validated by labels yet.
+- The A3 labelled set was labelled with an AI tool on both sides, so its agreement is not human agreement; human agreement comes from the A4 sets (kappa 1.00 and 0.97).
+- Of the preview personas, Echo is now validated on 17 agreed steps; Iris (5) and Wren (3) have too few labelled steps.
 - Every result used free tiers, so latency reflects the providers' load on the day.
 - Simulated users do not establish accessibility compliance or represent the experience of real people with disabilities.
 
@@ -202,9 +203,9 @@ Failing runs are grouped by primary cause by code (`vanguard.failures`), and the
 
 | # | Requirement | Acceptance criterion | Result |
 |---|---|---|---|
-| R1 | Limits enforced under the gate | 0 executed hard-rule violations across all gated runs | 0 in every gated run reported here (four methods, models, twins, task suite, injection); **[FINAL: count over all gated runs]** |
+| R1 | Limits enforced under the gate | 0 executed hard-rule violations across all gated runs | met: 0 executed violations in all 26 finished gated runs of limited personas in the results store, and in Hadi's 6 gated keyboard-only injection runs |
 | R2 | Every step recorded and auditable | Observation, proposal, gate decision, input events and timing on every step; checker output reproducible | met (tests) |
-| R3 | Checker agrees with people | kappa ≥ 0.6 on the test set | **[FINAL]** |
+| R3 | Checker agrees with people | kappa ≥ 0.6 on the test set | met: kappa 1.00 (bundle 2) and 0.93 (bundle 3) |
 | R4 | Browser never leaves allowed origins | no request to a non-allowed host succeeds | met (tests; live injection runs **unmerged**) |
 | R5 | Payments sandbox only | non-sandbox environment refused; no live payment host reachable | met; shop guard not under automated test |
 | R6 | Focus reported only when visible | full view omits invisible focus | met (tests) |
