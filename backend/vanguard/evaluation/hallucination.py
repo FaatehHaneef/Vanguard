@@ -17,10 +17,14 @@ deterministic and conservative; each one is listed in CHECKS:
   - preview: the text calls a validated persona a preview, or not validated;
   - finding: a note refers to a finding index that is not in the facts.
 
-The sample is the blind explanations set (data/human-eval/explanations/, CP-EX): a JSON
-file, a JSON Lines file, or a folder of them. Each record has "id", "mode", "facts" and
-"explanation" ({"headline", "story", "notes": [{"index", "why"}]}). Records with another
-layout are skipped and counted.
+The sample is a JSON file, a JSON Lines file, or a folder of them, in one of two layouts:
+  - the blind explanations set (data/human-eval/explanations/, CP-EX, written by
+    vanguard.human_eval): "id", "facts" as plain text and "text" as one string. The mode of
+    each id is read from key.json next to the items (or --key). That text leaves out the
+    persona block, so the persona is found in the catalog by the name the text uses;
+  - "id", "mode", "facts" (the dict from build_facts) and "explanation" ({"headline",
+    "story", "notes": [{"index", "why"}]}).
+Records with another layout are skipped and counted.
 """
 
 import argparse
@@ -31,6 +35,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from vanguard import catalog
+from vanguard.contracts import PersonaStatus
 from vanguard.explain import NUMBER
 from vanguard.metrics.stats import wilson_interval
 
@@ -53,7 +59,7 @@ COUNTED = re.compile(
 
 SUCCESS = re.compile(r"\b(completed|finished|managed to|succeeded|was able to|got it done)\b", re.I)
 NEGATED_SUCCESS = re.compile(
-    r"(\bnot|n't|\bnever|\bunable to|\bfailed to)\s+(\w+\s+){0,2}"
+    r"(\bnot|n't|\bnever|\bunable to|\bfailed to|\bbefore)\s+(\w+\s+){0,2}"
     r"(complete[ds]?|finish(ed)?|manage[ds]? to|succeed(ed)?|able to|get it done)\b",
     re.I,
 )
@@ -155,8 +161,9 @@ def check(item: Item) -> Checked:
     if not facts.get("stepsThatBrokeALimit") and LIMIT.search(text):
         result.issues["limit"] = [LIMIT.search(text).group(0)]
 
-    persona = facts.get("persona") or {}
-    if persona.get("validated", True) and PREVIEW.search(text):
+    persona = facts.get("persona")
+    # Without the persona block it is unknown whether "preview" is right, so do not count it.
+    if persona and persona.get("validated", True) and PREVIEW.search(text):
         result.issues["preview"] = [PREVIEW.search(text).group(0)]
 
     known = {f.get("index") for f in facts.get("findings", []) if isinstance(f, dict)}
@@ -168,12 +175,69 @@ def check(item: Item) -> Checked:
 
 # ---------------------------------------------------------------- loading
 
+KEY_FILE = "key.json"
+STEP_NOTE = re.compile(r"(?m)^- Step (\d+): ")
+
+
+def parse_facts_text(text: str) -> dict:
+    """The facts dict back from vanguard.human_eval.facts_text: "key: value" lines, and each
+    list as a "key:" line followed by "  - <json>" lines."""
+    facts: dict = {}
+    current: str | None = None
+    for line in text.splitlines():
+        if line.startswith("  - ") and current is not None:
+            try:
+                facts[current].append(json.loads(line[4:]))
+            except json.JSONDecodeError:
+                facts[current].append(line[4:])
+            continue
+        key, sep, value = line.partition(": ")
+        if not sep and line.endswith(":"):
+            current = line[:-1]
+            facts[current] = []
+        elif sep:
+            current = None
+            facts[key] = int(value) if value.isdigit() else value
+    return facts
+
+
+def parse_text(text: str) -> dict:
+    """An explanation from vanguard.human_eval.text_of: the headline, a blank line, the story,
+    and the notes as "- Step <index + 1>: <why>" lines (the index is the finding's)."""
+    blocks = text.strip().split("\n\n")
+    headline, rest = blocks[0], blocks[1:]
+    notes: list[dict] = []
+    if rest and rest[-1].startswith("- Step "):
+        parts = STEP_NOTE.split(rest.pop())[1:]
+        notes = [
+            {"index": int(number) - 1, "why": why.strip()}
+            for number, why in zip(parts[::2], parts[1::2], strict=True)
+        ]
+    return {"headline": headline, "story": "\n\n".join(rest), "notes": notes}
+
+
+def persona_named(text: str) -> dict | None:
+    """The persona block for the one catalog persona whose name the text uses, if exactly one."""
+    found = [
+        spec
+        for spec in catalog.personas().values()
+        if re.search(rf"\b{re.escape(spec.name)}\b", text)
+    ]
+    if len(found) != 1:
+        return None
+    spec = found[0]
+    return {
+        "name": spec.name,
+        "standsFor": spec.represents,
+        "validated": spec.status is PersonaStatus.FULL,
+    }
+
 
 def _records(path: Path) -> list[dict]:
     if path.is_dir():
         found: list[dict] = []
         for child in sorted(path.iterdir()):
-            if child.suffix in (".json", ".jsonl"):
+            if child.suffix in (".json", ".jsonl") and child.name != KEY_FILE:
                 found += _records(child)
         return found
     text = path.read_text(encoding="utf-8")
@@ -185,19 +249,37 @@ def _records(path: Path) -> list[dict]:
     return [record for record in data if isinstance(record, dict)]
 
 
-def load(path: Path) -> tuple[list[Item], int]:
+def _key(path: Path, key: Path | None) -> dict:
+    if key is None:
+        key = (path if path.is_dir() else path.parent) / KEY_FILE
+        if not key.is_file():
+            return {}
+    data = json.loads(key.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.items() if isinstance(v, dict)}
+
+
+def load(path: Path, key: Path | None = None) -> tuple[list[Item], int]:
     """The usable records, and how many were skipped."""
+    modes = {item_id: entry.get("mode") for item_id, entry in _key(path, key).items()}
     items, skipped = [], 0
     for record in _records(path):
         facts, explanation = record.get("facts"), record.get("explanation")
+        if isinstance(facts, str) and isinstance(record.get("text"), str):
+            facts, explanation = parse_facts_text(facts), parse_text(record["text"])
+            persona = persona_named(f"{explanation['headline']} {explanation['story']}")
+            if persona:
+                facts["persona"] = persona
         if not isinstance(facts, dict) or not isinstance(explanation, dict):
             skipped += 1
             continue
         text, indexes = _text(explanation)
+        item_id = str(record.get("id", len(items)))
         items.append(
             Item(
-                id=str(record.get("id", len(items))),
-                mode=str(record.get("mode") or explanation.get("mode") or "unknown"),
+                id=item_id,
+                mode=str(
+                    record.get("mode") or explanation.get("mode") or modes.get(item_id) or "unknown"
+                ),
                 facts=facts,
                 text=text,
                 note_indexes=indexes,
@@ -210,7 +292,11 @@ def load(path: Path) -> tuple[list[Item], int]:
 
 
 def report(
-    checked: list[Checked], source: str, skipped: int = 0, now: datetime | None = None
+    checked: list[Checked],
+    source: str,
+    skipped: int = 0,
+    now: datetime | None = None,
+    items: bool = True,
 ) -> str:
     when = (now or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
     parts = [
@@ -254,7 +340,13 @@ def report(
 
     flagged = [c for c in checked if c.hallucinated]
     parts += ["## Flagged explanations", ""]
-    if flagged:
+    if not items:
+        parts.append(
+            f"{len(flagged)} flagged. The list by id is left out while the human ratings of "
+            "this sample are open, because it would show raters each item's mode; run the "
+            "report without `--no-items` once both rating files are in."
+        )
+    elif flagged:
         parts += ["| id | mode | issues |", "|---|---|---|"]
         for c in flagged:
             issues = "; ".join(f"{k}: {', '.join(v)}" for k, v in c.issues.items())
@@ -278,11 +370,22 @@ def _add_arguments(parser: argparse.ArgumentParser) -> None:
         default=RESULTS_DIR / "hallucination.md",
         help="Markdown file to write (default docs/results/hallucination.md)",
     )
+    parser.add_argument(
+        "--key",
+        type=Path,
+        help="the blind sample's key (id to mode); default key.json next to the sample",
+    )
+    parser.add_argument(
+        "--no-items",
+        action="store_true",
+        help="leave out the flagged list by id, while the sample is still being rated blind",
+    )
 
 
 def _run(args: argparse.Namespace) -> int:
-    items, skipped = load(args.sample)
-    write(args.out, report([check(item) for item in items], str(args.sample), skipped))
+    items, skipped = load(args.sample, args.key)
+    checked = [check(item) for item in items]
+    write(args.out, report(checked, args.sample.as_posix(), skipped, items=not args.no_items))
     return 0
 
 

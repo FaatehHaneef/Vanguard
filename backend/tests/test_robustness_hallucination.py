@@ -140,3 +140,87 @@ def test_load_and_report(tmp_path, monkeypatch):
     out = tmp_path / "hallucination.md"
     assert main(["hallucination-report", "--sample", str(folder), "--out", str(out)]) == 0
     assert "## Rate per mode" in out.read_text(encoding="utf-8")
+
+
+def test_before_finishing_is_not_a_success_claim():
+    assert "success" not in issues("Knock gave up before the task finished.")
+
+
+# ---------------------------------------------------------------- the CP-EX layout
+
+BLIND_FACTS = """task: Report a pothole on Mill Lane.
+outcome: gave up
+steps: 7
+refusedSteps: 0
+stepsThatBrokeALimit: 0
+findings:
+  - {"index": 0, "kind": "known barrier on this task", "note": "the map is mouse only"}"""
+
+BLIND_TEXT = """Knock gave up on the pothole form
+
+Knock tried to report a pothole and gave up after 7 steps.
+
+- Step 1: The map needs a mouse. Add a typed address field."""
+
+
+def test_parse_facts_text_reads_the_rater_facts_back():
+    facts = hallucination.parse_facts_text(BLIND_FACTS)
+    assert facts == {key: value for key, value in FACTS.items() if key != "persona"}
+
+
+def test_parse_text_splits_headline_story_and_notes():
+    two_notes = BLIND_TEXT + "\n- Step 2: Second finding."
+    assert hallucination.parse_text(two_notes) == {
+        "headline": "Knock gave up on the pothole form",
+        "story": "Knock tried to report a pothole and gave up after 7 steps.",
+        "notes": [
+            {"index": 0, "why": "The map needs a mouse. Add a typed address field."},
+            {"index": 1, "why": "Second finding."},
+        ],
+    }
+    assert hallucination.parse_text("Only a headline")["notes"] == []
+
+
+def test_persona_named_uses_the_catalog():
+    assert hallucination.persona_named("Knock gave up")["validated"] is True
+    assert hallucination.persona_named("Echo ran out of steps")["validated"] is False
+    assert hallucination.persona_named("Knock and Echo") is None
+    assert hallucination.persona_named("Someone gave up") is None
+
+
+def test_preview_is_not_counted_without_the_persona_block():
+    facts = {key: value for key, value in FACTS.items() if key != "persona"}
+    assert "preview" not in issues("This preview persona gave up.", facts=facts)
+
+
+def test_load_the_blind_sample_with_its_key(tmp_path, monkeypatch):
+    folder = tmp_path / "explanations"
+    folder.mkdir()
+    records = [
+        {"id": "x001", "facts": BLIND_FACTS, "text": BLIND_TEXT},
+        {"id": "x002", "facts": BLIND_FACTS, "text": BLIND_TEXT.replace("7 steps", "9 steps")},
+        {"id": "x003", "facts": BLIND_FACTS, "text": "Echo gave up\n\nA preview persona."},
+    ]
+    (folder / "items.json").write_text(json.dumps(records), encoding="utf-8")
+    key = {"x001": {"mode": "template"}, "x002": {"mode": "llm"}, "x003": {"mode": "checked"}}
+    (folder / "key.json").write_text(json.dumps(key), encoding="utf-8")
+
+    items, skipped = hallucination.load(folder)
+    assert skipped == 0
+    assert [(i.id, i.mode) for i in items] == [
+        ("x001", "template"),
+        ("x002", "llm"),
+        ("x003", "checked"),
+    ]
+    assert items[0].facts["persona"]["name"] == "Knock" and items[0].note_indexes == [0]
+    found = {i.id: hallucination.check(i).issues for i in items}
+    assert found == {"x001": {}, "x002": {"number": ["9"]}, "x003": {}}
+
+    out = tmp_path / "hallucination.md"
+    args = ["hallucination-report", "--sample", str(folder), "--out", str(out)]
+    assert main([*args, "--no-items"]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert "| llm | 1 | 1 | 100% [" in text
+    assert "1 flagged. The list by id is left out" in text and "`x002`" not in text
+    assert main(args) == 0
+    assert "| `x002` | llm | number: 9 |" in out.read_text(encoding="utf-8")
