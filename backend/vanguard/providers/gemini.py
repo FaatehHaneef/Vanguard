@@ -21,6 +21,7 @@ from .tools import description, json_schema
 AUTH_REST_SECONDS = 600  # a key refused outright (401/403) is left alone for a while
 RATE_REST_SECONDS = 65  # a key over its per-minute quota (429) is tried again after a minute
 MAX_WAIT_SECONDS = 150  # how long to wait for a key to come back before giving up
+REQUEST_TIMEOUT_SECONDS = 60  # one request; then the next key is tried
 
 
 class GeminiProvider:
@@ -101,9 +102,16 @@ class GeminiProvider:
                     started = time.perf_counter()
                     try:
                         client = genai.Client(api_key=key)
-                        response = await client.aio.models.generate_content(
-                            model=model, contents=contents, config=config
+                        response = await asyncio.wait_for(
+                            client.aio.models.generate_content(
+                                model=model, contents=contents, config=config
+                            ),
+                            REQUEST_TIMEOUT_SECONDS,
                         )
+                    except TimeoutError:  # a request that never returns counts as busy
+                        self.resting[(model, key)] = time.time() + RATE_REST_SECONDS
+                        last_problem = "the model did not answer in time"
+                        continue
                     except errors.APIError as error:
                         if error.code in (429, 503):  # quota, or the model is overloaded
                             self.resting[(model, key)] = time.time() + RATE_REST_SECONDS

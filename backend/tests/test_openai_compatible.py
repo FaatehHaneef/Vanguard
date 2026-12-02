@@ -39,7 +39,11 @@ def test_tool_call_becomes_an_action():
     assert [t["function"]["name"] for t in seen["tools"]] == ["press", "click"]
 
 
-def test_bad_replies_and_outages():
+def test_bad_replies_and_outages(monkeypatch):
+    from vanguard.providers import openai_compatible
+
+    monkeypatch.setattr(openai_compatible, "MAX_WAIT_SECONDS", 0)
+
     def no_call(request):
         return httpx.Response(200, json={"choices": [{"message": {"content": "hi"}}]})
 
@@ -59,6 +63,24 @@ def test_bad_replies_and_outages():
 
     with pytest.raises(ProviderUnavailable):
         asyncio.run(provider(limited).next_action(REQUEST))
+
+    def other_400(request):
+        return httpx.Response(400, json={"error": {"message": "unknown model"}})
+
+    with pytest.raises(ProviderUnavailable):
+        asyncio.run(provider(other_400).next_action(REQUEST))
+
+
+def test_a_tool_call_the_server_rejects_is_an_invalid_output():
+    """Groq checks tool arguments itself and answers 400; that is the model's fault."""
+
+    def rejected(request):
+        message = "tool call validation failed: `/repeat`: maximum: got 20, want 10"
+        return httpx.Response(400, json={"error": {"message": message, "code": "tool_use_failed"}})
+
+    reply = asyncio.run(provider(rejected).next_action(REQUEST))
+    assert reply.action is None and reply.error.startswith("invalid tool call:")
+    assert "/repeat" in reply.error
 
 
 def test_json_generation():
@@ -98,3 +120,60 @@ def test_several_tool_calls_become_several_actions():
     reply = asyncio.run(provider(handler).next_action(request))
     assert [action.key for action in reply.actions] == ["Tab", "Tab"]
     assert reply.action.key == "Tab"
+
+
+def test_the_key_can_come_from_a_named_variable(monkeypatch):
+    from vanguard.providers import _api_key
+
+    monkeypatch.setenv("TEST_PROVIDER_KEY", "abc123")
+    assert _api_key({"api_key_env": "TEST_PROVIDER_KEY"}) == "abc123"
+    assert _api_key({"api_key": "direct"}) == "direct"
+    assert _api_key({}) == ""
+
+
+def test_a_rate_limit_is_waited_out(monkeypatch):
+    from vanguard.providers import openai_compatible
+
+    monkeypatch.setattr(openai_compatible, "DEFAULT_RETRY_SECONDS", 0.01)
+    replies = iter([httpx.Response(429, headers={"retry-after": "bad"}), None])
+
+    def handler(request):
+        reply = next(replies)
+        if reply is not None:
+            return reply
+        call = {"name": "press", "arguments": json.dumps({"key": "Tab"})}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"tool_calls": [{"function": call}]}}]}
+        )
+
+    reply = asyncio.run(provider(handler).next_action(REQUEST))
+    assert reply.action is not None and reply.action.key == "Tab"
+
+
+def test_a_rate_limited_key_is_passed_over(monkeypatch):
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get("authorization"))
+        if request.headers.get("authorization") == "Bearer first":
+            return httpx.Response(429)
+        call = {"name": "press", "arguments": json.dumps({"key": "Tab"})}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"tool_calls": [{"function": call}]}}]}
+        )
+
+    keys = ["first", "second"]
+    transport = httpx.MockTransport(handler)
+    p = OpenAICompatibleProvider(
+        "local", "http://x.test/v1", "m", api_key=keys, transport=transport
+    )
+    reply = asyncio.run(p.next_action(REQUEST))
+    assert reply.action.key == "Tab" and seen == ["Bearer first", "Bearer second"]
+
+
+def test_several_key_names(monkeypatch):
+    from vanguard.providers import _api_key
+
+    monkeypatch.setenv("K_ONE", "a")
+    monkeypatch.setenv("K_TWO", "b")
+    assert _api_key({"api_key_env": ["K_ONE", "K_TWO", "K_MISSING"]}) == ["a", "b"]

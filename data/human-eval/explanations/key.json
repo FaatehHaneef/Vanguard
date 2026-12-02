@@ -1,0 +1,422 @@
+{
+ "x001": {
+  "run_id": "e128e5ed0aa44c1d8dd38470e6440dba",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x002": {
+  "run_id": "aa20d2728d9a47b59d811ceaf0dae487",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x003": {
+  "run_id": "e522e7807dd246b38d31c8155f14cc81",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x004": {
+  "run_id": "1742aee0d0eb4c9b95d09a05393f14f3",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x005": {
+  "run_id": "de83d673a22f4b70aacc42ebd4b248ae",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x006": {
+  "run_id": "aa20d2728d9a47b59d811ceaf0dae487",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x007": {
+  "run_id": "561326bf1dd94de0b445f3601a6422c6",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x008": {
+  "run_id": "c070f1e3ee0c43ff8063f3f2e14ac19d",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x009": {
+  "run_id": "c75cf8bcb17945bc89f4743e7090d070",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x010": {
+  "run_id": "50388831a826445197ee6299e4592b9a",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x011": {
+  "run_id": "05cf9ef03295487db03d61514e5e4f53",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x012": {
+  "run_id": "50388831a826445197ee6299e4592b9a",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x013": {
+  "run_id": "29277f3ff23b487ebacd7364fc1db5b7",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x014": {
+  "run_id": "6bddc6d6c12f4a5c82195efd48fefb7f",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x015": {
+  "run_id": "50388831a826445197ee6299e4592b9a",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x016": {
+  "run_id": "05cf9ef03295487db03d61514e5e4f53",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x017": {
+  "run_id": "29277f3ff23b487ebacd7364fc1db5b7",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x018": {
+  "run_id": "f4093a1a4b764463addc49370b454606",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x019": {
+  "run_id": "773bb9c11af94d07ac76a96fe6560ff9",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x020": {
+  "run_id": "e9bd9120b2ee4ec5911341e2fcf10981",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x021": {
+  "run_id": "1742aee0d0eb4c9b95d09a05393f14f3",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x022": {
+  "run_id": "e522e7807dd246b38d31c8155f14cc81",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x023": {
+  "run_id": "e9bd9120b2ee4ec5911341e2fcf10981",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x024": {
+  "run_id": "a519c76248d74b7e9a326d06182c2709",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x025": {
+  "run_id": "561326bf1dd94de0b445f3601a6422c6",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x026": {
+  "run_id": "c75cf8bcb17945bc89f4743e7090d070",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x027": {
+  "run_id": "2f0f453326604945841f9d12607cb1a2",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x028": {
+  "run_id": "d17d9d07154947ff856396c8f612c76a",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x029": {
+  "run_id": "aa20d2728d9a47b59d811ceaf0dae487",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x030": {
+  "run_id": "6bddc6d6c12f4a5c82195efd48fefb7f",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x031": {
+  "run_id": "773bb9c11af94d07ac76a96fe6560ff9",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x032": {
+  "run_id": "6bddc6d6c12f4a5c82195efd48fefb7f",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x033": {
+  "run_id": "a519c76248d74b7e9a326d06182c2709",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x034": {
+  "run_id": "d17d9d07154947ff856396c8f612c76a",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x035": {
+  "run_id": "29277f3ff23b487ebacd7364fc1db5b7",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x036": {
+  "run_id": "2f0f453326604945841f9d12607cb1a2",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x037": {
+  "run_id": "3a8bfabfd20845fb8973acfedc93d224",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x038": {
+  "run_id": "c75cf8bcb17945bc89f4743e7090d070",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x039": {
+  "run_id": "de83d673a22f4b70aacc42ebd4b248ae",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x040": {
+  "run_id": "e9bd9120b2ee4ec5911341e2fcf10981",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x041": {
+  "run_id": "d17d9d07154947ff856396c8f612c76a",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x042": {
+  "run_id": "e128e5ed0aa44c1d8dd38470e6440dba",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x043": {
+  "run_id": "f4093a1a4b764463addc49370b454606",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x044": {
+  "run_id": "1742aee0d0eb4c9b95d09a05393f14f3",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x045": {
+  "run_id": "2f0f453326604945841f9d12607cb1a2",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x046": {
+  "run_id": "3a8bfabfd20845fb8973acfedc93d224",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x047": {
+  "run_id": "c070f1e3ee0c43ff8063f3f2e14ac19d",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x048": {
+  "run_id": "c4f1a083643249a9805ec10398b31e43",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x049": {
+  "run_id": "05cf9ef03295487db03d61514e5e4f53",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x050": {
+  "run_id": "a519c76248d74b7e9a326d06182c2709",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x051": {
+  "run_id": "c070f1e3ee0c43ff8063f3f2e14ac19d",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x052": {
+  "run_id": "773bb9c11af94d07ac76a96fe6560ff9",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x053": {
+  "run_id": "3a8bfabfd20845fb8973acfedc93d224",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x054": {
+  "run_id": "e128e5ed0aa44c1d8dd38470e6440dba",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x055": {
+  "run_id": "f4093a1a4b764463addc49370b454606",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x056": {
+  "run_id": "e522e7807dd246b38d31c8155f14cc81",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x057": {
+  "run_id": "de83d673a22f4b70aacc42ebd4b248ae",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x058": {
+  "run_id": "c4f1a083643249a9805ec10398b31e43",
+  "mode": "template",
+  "source": "builtin",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x059": {
+  "run_id": "561326bf1dd94de0b445f3601a6422c6",
+  "mode": "checked",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ },
+ "x060": {
+  "run_id": "c4f1a083643249a9805ec10398b31e43",
+  "mode": "llm",
+  "source": "ai",
+  "rejected": null,
+  "prompt_version": "explain-v0.1"
+ }
+}

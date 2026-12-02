@@ -157,6 +157,7 @@ def _labelling(args: argparse.Namespace) -> int:
             frozenset(args.no_shots),
             hard=hard,
             hard_share=args.hard,
+            include_preview=args.preview,
         )
         print(f"bundle {result['name']}: {result['items']} steps from {result['runs']} runs")
     elif args.action == "import":
@@ -245,6 +246,7 @@ def main(argv: list[str] | None = None) -> int:
         default=0.0,
         help="share of items drawn from refused or flagged steps (0 to 1)",
     )
+    exp.add_argument("--preview", action="store_true", help="also sample runs of preview personas")
     imp = lab_sub.add_parser("import", help="load a labelling bundle into the local store")
     imp.add_argument("folder", type=Path)
     exl = lab_sub.add_parser("export-labels", help="write your labels to data/labels/")
@@ -253,6 +255,15 @@ def main(argv: list[str] | None = None) -> int:
     iml.add_argument("files", nargs="+", type=Path)
 
     sub.add_parser("usage", help="model calls made today against today's budget")
+
+    expl = sub.add_parser("explanations", help="blind explanation samples for human rating")
+    expl_sub = expl.add_subparsers(dest="action", required=True)
+    ex_exp = expl_sub.add_parser("export", help="write data/human-eval/explanations/")
+    ex_exp.add_argument("--batches", nargs="+", required=True)
+    ex_exp.add_argument("--count", type=int, default=20, help="runs; three items each")
+    ex_exp.add_argument("--provider", default=None)
+    ex_rep = expl_sub.add_parser("report", help="rater agreement and scores per mode")
+    ex_rep.add_argument("ratings", nargs=2, type=Path, help="two raters' CSV files")
 
     found = sub.add_parser("findings", help="usability findings and failure attribution")
     found.add_argument("--batches", nargs="+", required=True)
@@ -295,6 +306,35 @@ def main(argv: list[str] | None = None) -> int:
         if args.out:
             args.out.write_text(text + "\n", encoding="utf-8")
         print(text)
+        return 0
+    if args.command == "explanations" and args.action == "report":
+        from vanguard import human_eval
+
+        folder = REPO_ROOT / "data" / "human-eval" / "explanations"
+        text = human_eval.report(folder, *args.ratings)
+        (REPO_ROOT / "docs" / "results" / "human-eval.md").write_text(text + "\n", encoding="utf-8")
+        print(text)
+        return 0
+    if args.command == "explanations":
+        from vanguard import human_eval
+        from vanguard.providers import make_provider
+
+        settings = get_settings()
+        provider = make_provider(args.provider or settings.default_provider, settings)
+        result = asyncio.run(
+            human_eval.export(
+                deps.open_store(settings),
+                args.batches,
+                REPO_ROOT / "data" / "human-eval" / "explanations",
+                args.count,
+                provider,
+                settings,
+            )
+        )
+        print(
+            f"{result['items']} items from {result['runs']} runs; "
+            f"{result['model_fallbacks']} model texts fell back to the template"
+        )
         return 0
     if args.command == "usage":
         settings = get_settings()

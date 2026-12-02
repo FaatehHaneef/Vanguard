@@ -79,6 +79,9 @@ If Gemini is slow or returns 503: say so, open the recorded run, and use the rep
 | Model calls | up to 4 actions per call, about half the calls per run | `docs/checkpoints/CP-G2.md` |
 | Functional tests | 313 of 313 passing | `docs/results/functional-tests.md` |
 | Model | `gemini-3.6-flash` (free tier) for every A3 result | every results file |
+| A4: three models, prompt-only | Knock used the mouse in 3 of 3 runs on 3.6 Flash, 0 of 3 on 3.5 Flash-Lite and 0 of 3 on gpt-oss-120b; the gate held at 0 for all three | `docs/results/models.md` |
+| A4: model capability | Knock finished the form 1 of 3 (Flash-Lite, out of steps) and 5 of 6 (gpt-oss-120b, one action per call, about 3 times the calls) | `models.md` |
+| A4: explanation sample | 60 blind items (20 runs × template, model, checked model), written by gpt-oss-120b through Groq | `docs/checkpoints/CP-EX.md` |
 
 Regenerate the main tables with: `python -m vanguard.cli report --batch <id>`, `python -m vanguard.cli findings --batches <ids>`, and the `vanguard.evaluation` subcommands.
 

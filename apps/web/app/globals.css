@@ -91,6 +91,9 @@ body {
   padding: 0.75rem 1.5rem;
   transition: transform 60ms ease-out;
 }
+.pixel-button.big {
+  padding: 0.95rem 2.1rem;
+}
 .pixel-button:hover {
   filter: brightness(1.06);
 }
@@ -238,4 +241,305 @@ body {
   .live-badge::before {
     animation: none;
   }
+}
+
+/* Layered, so Tailwind utilities on an element can still override these. */
+@layer components {
+/* ---------------------------------------------------------------------------------
+ * Choosing things: site, task, method and condition cards, chips, switches, steppers.
+ * All keyboard operable (a real radio or checkbox inside), lit amber when chosen.
+ * ------------------------------------------------------------------------------- */
+.choice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #1b1f3b;
+  border: 3px solid #2e3a5c;
+  box-shadow:
+    0 0 0 3px #12152a,
+    6px 6px 0 3px #12152a;
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+.choice-card:hover {
+  border-color: #46557f;
+  transform: translateY(-3px);
+}
+.choice-card:has(input:checked),
+.choice-card[data-selected="true"] {
+  border-color: #ffb347;
+  box-shadow:
+    0 0 0 3px #12152a,
+    6px 6px 0 3px #12152a,
+    0 0 24px rgba(255, 179, 71, 0.35);
+}
+.choice-card:has(input:focus-visible) {
+  outline: 3px solid #ffb347;
+  outline-offset: 5px;
+}
+.choice-card .pick {
+  display: none;
+}
+.choice-card:has(input:checked) .pick {
+  display: inline-flex;
+}
+.choice-card .lit {
+  transition: fill 200ms ease-out;
+}
+.choice-card:hover .lit,
+.choice-card:has(input:checked) .lit {
+  fill: #ffe08a;
+}
+.lit-halo {
+  transition: opacity 200ms ease-out;
+}
+.choice-card:hover .lit-halo,
+.choice-card:has(input:checked) .lit-halo {
+  opacity: 0.4;
+}
+
+.twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+.shimmer {
+  animation: shimmer 2.4s steps(2, end) infinite;
+}
+@keyframes shimmer {
+  50% {
+    transform: translateX(2px);
+  }
+}
+
+/* A numbered step in a flow. */
+.step-no {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-family: var(--font-pixel), monospace;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #12152a;
+  background: #ffb347;
+  box-shadow:
+    inset -3px -3px 0 #e8743b,
+    inset 3px 3px 0 #ffe08a,
+    3px 3px 0 #12152a;
+}
+
+/* Radio chips: one choice from a few (the model). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-pixel), monospace;
+  font-weight: 700;
+  color: #f3e9d2;
+  background: #12152a;
+  border: 3px solid #2e3a5c;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  transition:
+    background 100ms ease-out,
+    border-color 100ms ease-out;
+}
+.chip:hover {
+  border-color: #46557f;
+}
+.chip:has(input:checked) {
+  color: #1b1f3b;
+  background: #ffb347;
+  border-color: #12152a;
+  box-shadow:
+    inset -3px -3px 0 #e8743b,
+    inset 3px 3px 0 #ffe08a,
+    3px 3px 0 #12152a;
+}
+.chip:has(input:focus-visible) {
+  outline: 3px solid #ffb347;
+  outline-offset: 3px;
+}
+
+/* An on/off switch with a square knob. */
+.pixel-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 2.9rem;
+  height: 1.6rem;
+  background: #12152a;
+  border: 3px solid #46557f;
+  cursor: pointer;
+  transition:
+    background 120ms ease-out,
+    border-color 120ms ease-out;
+}
+.pixel-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  background: #8fa3bf;
+  transition:
+    transform 120ms ease-out,
+    background 120ms ease-out;
+}
+.pixel-switch:checked {
+  border-color: #ffb347;
+  background: #2e3a5c;
+}
+.pixel-switch:checked::before {
+  transform: translateX(1.3rem);
+  background: #ffb347;
+}
+
+/* Number stepper: minus, the value, plus. */
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
+  box-shadow: 4px 4px 0 #12152a;
+}
+.stepper button {
+  width: 2.75rem;
+  font-family: var(--font-pixel), monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #f3e9d2;
+  background: #2e3a5c;
+  border: 3px solid #12152a;
+  box-shadow:
+    inset -3px -3px 0 #1f2747,
+    inset 3px 3px 0 #46557f;
+}
+.stepper button:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+.stepper button:disabled {
+  opacity: 0.4;
+}
+.stepper output {
+  display: grid;
+  place-items: center;
+  min-width: 3.5rem;
+  font-family: var(--font-pixel), monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffb347;
+  background: #12152a;
+  border-block: 3px solid #12152a;
+}
+
+/* Labels: outcome, method, counts. Dark text on a solid colour. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-pixel), monospace;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  padding: 0.2rem 0.55rem;
+  color: #12152a;
+  background: #8fa3bf;
+  box-shadow: 2px 2px 0 #12152a;
+  white-space: nowrap;
+}
+.tag.big {
+  font-size: 1rem;
+  padding: 0.35rem 0.8rem;
+  box-shadow: 3px 3px 0 #12152a;
+}
+.tag.amber {
+  background: #ffb347;
+}
+.tag.ember {
+  background: #e8743b;
+}
+.tag.moss {
+  background: #6fae75;
+}
+.tag.rose {
+  background: #e05a6d;
+}
+.tag.parchment {
+  background: #f3e9d2;
+}
+.tag.slate {
+  color: #f3e9d2;
+  background: #2e3a5c;
+}
+
+/* One number with its label. */
+.stat {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  background: #12152a;
+  border: 3px solid #2e3a5c;
+  padding: 0.7rem 0.9rem;
+}
+.stat dt {
+  font-family: var(--font-pixel), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8fa3bf;
+}
+.stat dd {
+  font-family: var(--font-pixel), monospace;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat .note {
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #8fa3bf;
+}
+
+/* A plain data table that lines up: numbers right-aligned in fixed columns. */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th,
+.data-table td {
+  padding: 0.55rem 0.75rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.data-table th:first-child,
+.data-table td:first-child {
+  text-align: left;
+}
+.data-table thead th {
+  font-family: var(--font-pixel), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fa3bf;
+  background: #12152a;
+}
+.data-table tbody tr {
+  border-top: 2px solid #2e3a5c;
+}
+.data-table tbody tr:hover {
+  background: rgba(46, 58, 92, 0.35);
+}
 }

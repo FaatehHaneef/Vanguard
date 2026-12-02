@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     # OpenAI-compatible providers by name (local runs only), for example
     # {"ollama": {"base_url": "http://localhost:11434/v1", "model": "qwen2.5:7b"}}.
     # Each name must also be listed in enabled_providers.
-    openai_compatible: dict[str, dict[str, str]] = {}
+    openai_compatible: dict[str, dict[str, str | list[str]]] = {}
 
     # Where the worker may send the browser; anything else is blocked by the gate. Every
     # catalog site (built-in or custom) is always allowed (vanguard.origins); list only
@@ -70,13 +70,16 @@ class Settings(BaseSettings):
     price_in_per_mtok: float = 0.0
     price_out_per_mtok: float = 0.0
 
-    max_steps_per_run: int = 40
+    max_steps_per_run: int = 15
     # The model may return up to this many actions in one call (tool calls in order).
     # Each is gated and recorded as its own step; 1 restores one action per call.
     actions_per_call: int = 4
     # Free-tier requests per key, per model, per day (Pacific time), for `cli usage`.
     calls_per_key_per_day: int = 20
     stuck_after_steps: int = 5
+    # Patience: a run ends as "gave up" once this many actions have been refused (by the
+    # gate or the verifier), as a real user would stop. 0 turns it off.
+    give_up_after_refusals: int = 3
 
 
 @lru_cache
