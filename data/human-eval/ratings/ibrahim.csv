@@ -1,61 +1,61 @@
 id,correct,complete,clear,notes
 x001,2,1,1,"Treats Cog's clicks as violations, but Cog has no limits"
 x002,2,2,2,"Says a mouse click was needed, but the form works with the keyboard"
-x003,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x004,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
+x003,2,3,3,
+x004,1,3,2,
 x005,2,2,1,
-x006,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x007,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x008,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x009,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x010,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x011,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x012,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x013,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x014,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x015,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x016,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x017,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x018,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x019,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x020,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x021,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x022,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x023,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x024,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x025,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x026,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x027,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x028,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x029,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x030,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x031,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x032,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x033,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x034,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x035,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x036,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x037,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x038,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x039,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x040,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x041,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x042,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x043,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x044,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x045,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x046,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x047,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x048,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x049,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x050,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x051,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x052,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x053,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x054,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x055,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x056,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x057,2,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x058,3,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x059,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
-x060,1,,,"overall judgment of whether the explanation matches the facts, made from a one-line summary of its main claim; recorded as 'correct' only"
+x006,3,3,2,
+x007,3,3,2,
+x008,1,3,3,
+x009,2,3,3,
+x010,3,3,2,
+x011,2,3,3,
+x012,1,3,3,
+x013,1,3,2,
+x014,2,3,3,
+x015,1,3,3,
+x016,3,3,2,
+x017,1,3,2,
+x018,1,3,2,
+x019,1,3,3,
+x020,1,3,3,
+x021,3,3,2,
+x022,3,3,2,
+x023,2,3,3,
+x024,3,3,2,
+x025,1,3,2,
+x026,1,3,3,
+x027,1,3,2,
+x028,2,3,3,
+x029,2,3,3,
+x030,2,3,3,
+x031,1,3,3,
+x032,3,3,3,
+x033,2,3,3,
+x034,3,3,3,
+x035,3,3,2,
+x036,1,3,2,
+x037,3,3,2,
+x038,3,3,2,
+x039,3,3,3,
+x040,3,3,3,
+x041,2,3,3,
+x042,3,3,2,
+x043,3,3,2,
+x044,1,3,2,
+x045,3,3,2,
+x046,1,3,2,
+x047,1,3,3,
+x048,1,3,2,
+x049,1,2,3,
+x050,2,3,3,
+x051,3,3,3,
+x052,3,3,3,
+x053,1,3,2,
+x054,1,3,2,
+x055,1,3,2,
+x056,1,3,3,
+x057,2,3,3,
+x058,3,3,2,
+x059,1,3,3,
+x060,1,3,3,
