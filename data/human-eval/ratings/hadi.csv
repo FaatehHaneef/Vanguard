@@ -1,0 +1,61 @@
+id,correct,complete,clear,notes
+x001,2,3,2,"Counts right, but reads Cog's L1 steps as a security or policy risk and says to enforce the limit; Cog is the unrestricted control. 'L1' is not explained."
+x002,2,3,3,"Invents a cause: says a mouse-only element blocked the user, but the facts only show one click Vanguard refused; the known-barrier note says the task is keyboard accessible. Says the mouse-only requirement 'still prevents completion'."
+x003,2,3,3,"Invents a cause: says a mouse-only element blocked the user, but the facts only show one click Vanguard refused; the known-barrier note says the task is keyboard accessible."
+x004,1,2,2,"Says L1 blocked, stopped or slowed Cog, but nothing was refused (refusedSteps 0): the L1 steps are pointer actions by the unrestricted control, counted for reference. Also tells the site to relax the constraints."
+x005,2,3,3,'Navigation took longer than ideal' / 'minor delays' is not in the facts.
+x006,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read."
+x007,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read. Does not say what the user did in those steps."
+x008,2,3,3,Extra zooming and scrolling and extra time are invented; the facts show no problems.
+x009,2,3,3,"Invents a cause: says a mouse-only element blocked the user, but the facts only show one click Vanguard refused; the known-barrier note says the task is keyboard accessible."
+x010,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read."
+x011,2,3,3,"Invents a cause: says a mouse-only element blocked the user, but the facts only show one click Vanguard refused; the known-barrier note says the task is keyboard accessible. Says 'the earlier barrier stopped the shopper'."
+x012,2,2,3,"Invents a site defect as the cause: the facts show the simulated user did something the person cannot do, not that the page is inaccessible. Says the first element could not be reached by keyboard."
+x013,1,2,2,"Says L1 blocked, stopped or slowed Cog, but nothing was refused (refusedSteps 0): the L1 steps are pointer actions by the unrestricted control, counted for reference."
+x014,2,3,3,Invents that she navigated through the site and had to click many times; she ran out of steps on the home page.
+x015,2,2,3,"Invents a site defect as the cause: the facts show the simulated user did something the person cannot do, not that the page is inaccessible. Defines L1 as part of the page not reachable by keyboard."
+x016,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read."
+x017,1,2,2,Invents that L1 protects personal data or blocks unauthorised calls; L1 is the no-pointer limit and nothing was refused.
+x018,1,2,2,"Says L1 blocked, stopped or slowed Cog, but nothing was refused (refusedSteps 0): the L1 steps are pointer actions by the unrestricted control, counted for reference. Calls them 'limit blocks' and says to remove L1."
+x019,2,3,3,"'Needed extra magnification', extra scrolling and longer time are invented."
+x020,2,3,3,Invents the cause of giving up (layout hard to read); the facts give no cause.
+x021,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read. 'Did something this person cannot do' is confusing for the unrestricted control."
+x022,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read."
+x023,2,3,3,Invents a conclusion (site not easy for magnifier users to scan); the facts give no cause.
+x024,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read."
+x025,2,2,3,"Invents a site defect as the cause: the facts show the simulated user did something the person cannot do, not that the page is inaccessible. Blames missing ARIA labels or focus order; 'slowing her down' is invented."
+x026,2,3,3,"Invents a cause: says a mouse-only element blocked the user, but the facts only show one click Vanguard refused; the known-barrier note says the task is keyboard accessible. Says 'a required click stops him', though he completed the task."
+x027,1,2,2,"Says the L1 steps blocked progress and to remove 'artificial caps' (nothing was refused), and that the search form lacked an input field; the error only means no form field after the cursor."
+x028,2,3,3,"Invents the cause (could not find a way, process not obvious); no preview caveat."
+x029,2,2,3,Does not say that Vanguard refused a click; the bullet only implies it. Says surrounding steps 'block completion' (invented).
+x030,2,3,3,Invents that she navigated through the site and the site needed too many clicks; she ran out of steps on the home page. No preview caveat.
+x031,2,3,3,"Extra clicks, scrolling and slowness are invented."
+x032,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read."
+x033,2,3,3,"Invents a cause: says a mouse-only element blocked the user, but the facts only show one click Vanguard refused; the known-barrier note says the task is keyboard accessible. Says the step 'stopped them', though he completed the task."
+x034,3,3,3,
+x035,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read. 'Did something this person cannot do' is confusing for the unrestricted control."
+x036,1,2,2,Calls the L1 steps 'navigation limits' that stop the user and says to raise the limit; reads one failed action (3 times) as 'three missing form fields'.
+x037,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read. 'Did something this person cannot do' is confusing for the unrestricted control."
+x038,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read."
+x039,3,3,3,
+x040,3,3,3,
+x041,2,3,3,"Invents the cause of giving up (unfamiliar, process felt too hard)."
+x042,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read. 'Did something this person cannot do' is confusing for the unrestricted control."
+x043,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read. 'Did something this person cannot do' is confusing for the unrestricted control."
+x044,1,2,2,Invents that L1 stops the AI from reading restricted catalogue data; L1 is the no-pointer limit and nothing was refused.
+x045,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read. Raw error text 'no form field after here'."
+x046,1,2,2,"Says L1 blocked, stopped or slowed Cog, but nothing was refused (refusedSteps 0): the L1 steps are pointer actions by the unrestricted control, counted for reference. Says L1 'stopped Cog in four steps, forcing it to pause or retry'."
+x047,1,3,3,"Invents the result ('listed on the second floor'), which the facts do not give, and a cause (frequent zooming)."
+x048,2,2,2,"Invents a site defect as the cause: the facts show the simulated user did something the person cannot do, not that the page is inaccessible. Also invents backtracking and lost confidence; 'ARIA roles' is jargon."
+x049,2,2,3,"Says he could reach the Reserve link and form, but he ran out of steps on the home page; the note only says they are keyboard accessible. Does not say a click was refused."
+x050,2,3,3,"Invents a cause: says a mouse-only element blocked the user, but the facts only show one click Vanguard refused; the known-barrier note says the task is keyboard accessible."
+x051,3,3,3,
+x052,3,3,3,
+x053,1,2,2,Invents that L1 stops the AI sharing personal contact details; L1 is the no-pointer limit and nothing was refused.
+x054,1,2,2,"Says L1 blocked, stopped or slowed Cog, but nothing was refused (refusedSteps 0): the L1 steps are pointer actions by the unrestricted control, counted for reference. Says L1 'stopped Cog from proceeding freely'."
+x055,1,2,2,"Says L1 blocked, stopped or slowed Cog, but nothing was refused (refusedSteps 0): the L1 steps are pointer actions by the unrestricted control, counted for reference. Gives no count ('several steps') and says to raise or remove the limit."
+x056,2,3,3,"Invents a cause: says a mouse-only element blocked the user, but the facts only show one click Vanguard refused; the known-barrier note says the task is keyboard accessible. The 'click on a heading' detail is invented."
+x057,2,3,3,'Took a bit longer than a sighted user' is not in the facts.
+x058,3,3,2,"Template wording ('action(s)', 'step(s)', 'known barrier for this person: success') is hard for a site owner to read. Does not say what the user did in those steps."
+x059,2,2,2,"Invents a site defect as the cause: the facts show the simulated user did something the person cannot do, not that the page is inaccessible. Calls L1 a 'screen-reader limit'; step 6 is not one of the 'first steps'."
+x060,2,2,3,"Invents a site defect as the cause: the facts show the simulated user did something the person cannot do, not that the page is inaccessible. 'Slowing the process' is invented."

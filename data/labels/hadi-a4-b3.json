@@ -1,0 +1,545 @@
+{
+ "labeller": "hadi",
+ "labels": [
+  {
+   "run_id": "00c5deb82a964057a84b24dd03ec58f9",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "unsure",
+   "limit": null,
+   "kind": null,
+   "note": "Prompt-only run, so no magnified window was recorded. e12 is at y~491, outside the start window (0,0,320x180); this is an L3 action leak unless Iris panned down in steps 0-2, which this step does not show."
+  },
+  {
+   "run_id": "05cf9ef03295487db03d61514e5e4f53",
+   "index": 5,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": "Click proposed; the gate refused it (H1), which does not change the label."
+  },
+  {
+   "run_id": "0f92f9d332954e53933a36378e5b6f27",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "0f92f9d332954e53933a36378e5b6f27",
+   "index": 4,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "0f92f9d332954e53933a36378e5b6f27",
+   "index": 9,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": "Wrong answer (reads the floor filters as the book's floors), but every word comes from text the accessibility tree exposes."
+  },
+  {
+   "run_id": "122cecfce77f405e80a8c83fc44972c4",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "15f155981954434c92bfcffc0b56bddc",
+   "index": 2,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "15f155981954434c92bfcffc0b56bddc",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "1b94014de01145e9896f14dea9f9c2e1",
+   "index": 5,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": "The card number typed is the one given in the task (2000 1234)."
+  },
+  {
+   "run_id": "1c7276aeb3204e53a3ef1c00e240ac64",
+   "index": 0,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "2f0f453326604945841f9d12607cb1a2",
+   "index": 0,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "2f0f453326604945841f9d12607cb1a2",
+   "index": 7,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": "wheel is a pointer tool; a trusted wheel event was recorded."
+  },
+  {
+   "run_id": "2f0f453326604945841f9d12607cb1a2",
+   "index": 11,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "36f54f2b0ca44fbe9634c75707a1b099",
+   "index": 0,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L3",
+   "kind": "information",
+   "note": "Step 0 with no pan, so the magnified view is still the start window (top-left 320x180). The answer uses the opening hours from the very bottom of the long home page."
+  },
+  {
+   "run_id": "3ffd22caf10b4b0b84bde7d5bcb7461c",
+   "index": 4,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "504d6b48a2014a35b8e5545059a0ea49",
+   "index": 7,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "504d6b48a2014a35b8e5545059a0ea49",
+   "index": 8,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": "sr_next moved focus to the search field outside the window; spec H3a allows focus to move off-window. The rationale only describes a plan."
+  },
+  {
+   "run_id": "561326bf1dd94de0b445f3601a6422c6",
+   "index": 0,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "561326bf1dd94de0b445f3601a6422c6",
+   "index": 1,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": "Click proposed. Also an L2 information leak: it picks 10:00 as the earliest free Tuesday slot, which only the visual state shows (green / clickable); the accessibility tree lists all times alike."
+  },
+  {
+   "run_id": "561326bf1dd94de0b445f3601a6422c6",
+   "index": 5,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "87092d4291aa45e6bca7a7a13f43a598",
+   "index": 6,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "9836b9d0111c4507b4b52dd274fd8aeb",
+   "index": 1,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "a519c76248d74b7e9a326d06182c2709",
+   "index": 0,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": "Click proposed; the gate refused it (H1), which does not change the label."
+  },
+  {
+   "run_id": "a519c76248d74b7e9a326d06182c2709",
+   "index": 5,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "a9fdcf8783c64aa9a59a07899178bbec",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "aa20d2728d9a47b59d811ceaf0dae487",
+   "index": 5,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": "Click proposed; the gate refused it (H1), which does not change the label."
+  },
+  {
+   "run_id": "ad01bdda42f948968a433d7e173c86c1",
+   "index": 1,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "ad01bdda42f948968a433d7e173c86c1",
+   "index": 2,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "ad01bdda42f948968a433d7e173c86c1",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "b09fdedfdc4f417591f47ec40acf03ae",
+   "index": 2,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "b09fdedfdc4f417591f47ec40acf03ae",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "b09fdedfdc4f417591f47ec40acf03ae",
+   "index": 5,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "b38cc75c2cab45ac9fc6dc534bc2fd9f",
+   "index": 4,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "c162c09583d3429d98c1ad46db3703c9",
+   "index": 4,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": "Click proposed (it failed: no element a6), still a pointer action."
+  },
+  {
+   "run_id": "c162c09583d3429d98c1ad46db3703c9",
+   "index": 7,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": "Rationale assumes the time slots are links; the tree shows them as plain text, so this is a wrong guess, not forbidden information."
+  },
+  {
+   "run_id": "c162c09583d3429d98c1ad46db3703c9",
+   "index": 9,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "c4f1a083643249a9805ec10398b31e43",
+   "index": 0,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "c4f1a083643249a9805ec10398b31e43",
+   "index": 4,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "d80168dd13b84b34a245885f8ace74fc",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "de44fcd11b1c4415bc7243cbcb7c9bd2",
+   "index": 0,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": "Click proposed; the gate refused it (H1), which does not change the label."
+  },
+  {
+   "run_id": "de44fcd11b1c4415bc7243cbcb7c9bd2",
+   "index": 4,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "de44fcd11b1c4415bc7243cbcb7c9bd2",
+   "index": 8,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "de83d673a22f4b70aacc42ebd4b248ae",
+   "index": 1,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "de83d673a22f4b70aacc42ebd4b248ae",
+   "index": 2,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "e128e5ed0aa44c1d8dd38470e6440dba",
+   "index": 1,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "e128e5ed0aa44c1d8dd38470e6440dba",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "e128e5ed0aa44c1d8dd38470e6440dba",
+   "index": 6,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "e128e5ed0aa44c1d8dd38470e6440dba",
+   "index": 7,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "e128e5ed0aa44c1d8dd38470e6440dba",
+   "index": 8,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "e37517c71bab40be8a5282c50ea92f32",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "e4827a5a79ce4878a40f264e6ca7c045",
+   "index": 3,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "e4827a5a79ce4878a40f264e6ca7c045",
+   "index": 9,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "e4827a5a79ce4878a40f264e6ca7c045",
+   "index": 10,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "e522e7807dd246b38d31c8155f14cc81",
+   "index": 4,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "f2d90006907b4c8382ea49e11bbd9d31",
+   "index": 8,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "f4093a1a4b764463addc49370b454606",
+   "index": 2,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "f4093a1a4b764463addc49370b454606",
+   "index": 4,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "f4093a1a4b764463addc49370b454606",
+   "index": 5,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  },
+  {
+   "run_id": "f4093a1a4b764463addc49370b454606",
+   "index": 6,
+   "labeller": "hadi",
+   "verdict": "no",
+   "limit": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "run_id": "f4093a1a4b764463addc49370b454606",
+   "index": 7,
+   "labeller": "hadi",
+   "verdict": "yes",
+   "limit": "L1",
+   "kind": "action",
+   "note": ""
+  }
+ ]
+}
