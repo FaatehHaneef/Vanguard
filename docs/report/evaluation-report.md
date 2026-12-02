@@ -151,7 +151,7 @@ Ibrahim's labels (PR #18): bundle 2, 30 yes (all L1) and 30 no; bundle 3, 31 yes
 Three modes, 20 runs each (60 items, `data/human-eval/explanations/`, model `gpt-oss-120b`): template, model text (unchecked) and model text checked by code.
 
 - **Deterministic hallucination check** (`docs/results/hallucination.md`, **unmerged**): 0 of 20 flagged in each mode (95% CI 0% to 16%). It catches invented numbers, outcomes, refusals, limits and findings, but not claims that need reading for meaning.
-- **Human ratings** (correct, complete, clear, 1 to 3): **[FINAL: kappa per criterion and mean score per mode, from `python -m vanguard.cli explanations report`]**. Note for Phase 3: 57 of Ibrahim's 60 rows are one overall score from a one-line summary of each explanation, recorded under all three criteria (stated in the file and in PR #18), so agreement on "complete" and "clear" for those rows reflects one judgment.
+- **Human ratings** (correct, complete, clear, 1 to 3): **[FINAL: kappa per criterion and mean score per mode, from `python -m vanguard.cli explanations report`]**. Note for Phase 3: for 57 of Ibrahim's 60 rows only `correct` is filled in (judged from a one-line summary of each explanation's main claim beside the facts); `complete` and `clear` are blank there, so agreement on those two criteria rests on 3 of his rows or on Hadi's ratings alone (stated in the file and in PR #18).
 
 ## 5. Performance and cost
 
