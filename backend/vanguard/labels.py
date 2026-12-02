@@ -250,10 +250,15 @@ def _rate(value: float | None) -> str:
 
 
 def agreement_markdown(
-    store: RunStore, first: str, second: str, bundles: dict[str, set[tuple[str, int]]]
+    store: RunStore,
+    first: str,
+    second: str,
+    bundles: dict[str, set[tuple[str, int]]],
+    ai_assisted: frozenset[str] = frozenset(),
 ) -> str:
     """docs/results/labels.md: agreement and checker accuracy per labelling bundle, then per
-    persona over every bundle's agreed steps."""
+    persona over every bundle's agreed steps. Bundles in `ai_assisted` were labelled with an AI
+    tool's help (AI_USE.md); they are marked and left out of the human-agreement total."""
     lines = [
         "# Labelled test sets: agreement and checker accuracy",
         "",
@@ -268,9 +273,10 @@ def agreement_markdown(
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     persona_pairs: dict[str, list[tuple[bool, bool]]] = {}
-    all_keys: set[tuple[str, int]] = set()
+    human_keys: set[tuple[str, int]] = set()
     for name, keys in bundles.items():
-        all_keys |= keys
+        if name not in ai_assisted:
+            human_keys |= keys
         report = agreement(store, first, second, keys)
         agreed_keys = _agreed(store, first, second, keys)
         flags = checker_flags(store, {key for key, _ in agreed_keys})
@@ -279,25 +285,35 @@ def agreement_markdown(
         negatives = [m for m, h in zip(machine, human, strict=True) if not h]
         fpr = sum(negatives) / len(negatives) if negatives else None
         checker = report.get("checker_vs_agreed", {})
+        shown = f"{name} (AI-assisted)" if name in ai_assisted else name
         lines.append(
-            f"| {name} | {report['overlap']} | {_rate(report.get('kappa'))} "
+            f"| {shown} | {report['overlap']} | {_rate(report.get('kappa'))} "
             f"| {report.get('raw_agreement', 0):.0%} | {len(report.get('disagreements', []))} "
             f"| {checker.get('steps', 0)} | {sum(human)} | {_rate(checker.get('kappa'))} "
             f"| {_rate(checker.get('precision'))} | {_rate(checker.get('recall'))} | {_rate(fpr)} |"
         )
         for (run_id, index), leak in agreed_keys:
-            if (run_id, index) not in flags:
+            if name in ai_assisted or (run_id, index) not in flags:
                 continue
             run = store.get_run(run_id)
             persona = run.config.persona_id if run else "?"
             persona_pairs.setdefault(persona, []).append((flags[(run_id, index)], leak))
-    overall = agreement(store, first, second, all_keys)
+    overall = agreement(store, first, second, human_keys)
     lines += [
         "",
-        f"Over all {overall['overlap']} steps: labellers' kappa {_rate(overall.get('kappa'))}, "
+        f"Human agreement, over the {overall['overlap']} steps judged by the two people themselves: "
+        f"labellers' kappa {_rate(overall.get('kappa'))}, "
         f"exact agreement {overall.get('raw_agreement', 0):.0%}.",
+    ]
+    if ai_assisted:
+        lines += [
+            "",
+            "Bundles marked AI-assisted were labelled with an AI tool's help on both sides "
+            "(`AI_USE.md`), so their agreement is not counted as agreement between people.",
+        ]
+    lines += [
         "",
-        "## Checker against the agreed labels, per persona (all bundles)",
+        "## Checker against the agreed labels, per persona (bundles judged by people)",
         "",
         "| persona | agreed steps | leaks | precision | recall |",
         "|---|---|---|---|---|",

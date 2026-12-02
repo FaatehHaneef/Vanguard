@@ -179,7 +179,10 @@ def _labelling(args: argparse.Namespace) -> int:
             bundles[folder.name] = {(item["run_id"], item["index"]) for item in items}
         out = args.out if args.out.is_absolute() else REPO_ROOT / args.out
         out.write_text(
-            labels.agreement_markdown(store, args.first, args.second, bundles), encoding="utf-8"
+            labels.agreement_markdown(
+                store, args.first, args.second, bundles, frozenset(args.ai_assisted)
+            ),
+            encoding="utf-8",
         )
         print(f"wrote {out.relative_to(REPO_ROOT)}")
     else:
@@ -274,6 +277,13 @@ def main(argv: list[str] | None = None) -> int:
     agr.add_argument("--second", default="ibrahim")
     agr.add_argument(
         "--bundles", nargs="+", type=Path, required=True, help="labelling bundle folders"
+    )
+    agr.add_argument(
+        "--ai-assisted",
+        nargs="*",
+        default=[],
+        metavar="BUNDLE",
+        help="bundle folder names labelled with AI help (marked, not counted as human agreement)",
     )
     agr.add_argument("--out", type=Path, default=Path("docs/results/labels.md"))
 
