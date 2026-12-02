@@ -1,12 +1,12 @@
 # Functional tests
 
-Run on **2026-11-27** at commit **`0db371b`** (branch `task-evaluation`, after merging `origin/main`), Windows 11, Python 3.13.5, with Chromium installed so that the real-browser tests ran rather than skipped.
+Run on **2026-12-02** at commit **`c3a5563`** (branch `product-docs`, after merging `origin/main`), Windows 11, Python 3.13.5, with Chromium installed so that the real-browser tests ran rather than skipped.
 
 ```bash
 cd backend && pytest -q -rs --junitxml=test-results.xml
 ```
 
-**Result: 313 of 313 test cases passed (100%); 0 failed, 0 skipped.** The 313 cases come from 197 test functions in 30 files; parametrised functions count once per case. This round's table lists one row per test file (the first round, on 2026-11-22, listed every function).
+**Result: 324 of 324 test cases passed (100%); 0 failed, 0 skipped.** The 324 cases come from 208 test functions in 32 files; parametrised functions count once per case. The table lists one row per test file. Since the A3 table (313 cases, 2026-11-27) two files were added (`test_human_eval.py`, `test_observability.py`) and tests were added to `test_agent_loop.py` and `test_openai_compatible.py`.
 
 Requirements are R1 to R8 from `docs/proposal/A3-proposal.md`, Section 13:
 R1 limits enforced under the gate · R2 every step recorded and auditable · R3 checker agrees with people · R4 browser never leaves allowed origins · R5 payments sandbox only · R6 focus reported only when visible · R7 results reproducible · R8 decoration never affects a run.
@@ -15,7 +15,7 @@ R1 limits enforced under the gate · R2 every step recorded and auditable · R3 
 | Area | File | What it checks | Req. | Functions | Cases | Result |
 |---|---|---|---|---|---|---|
 | Executor | `test_playwright_executor.py` | Real Chromium: observation, focus shown only when visible, trusted pointer events, navigation, the overlay never observed, conditions, screen-reader and magnifier perception, repeated key presses | R1, R2, R6, R8 | 12 | 12 | pass |
-| Agent loop | `test_agent_loop.py` | Keyboard route, gate refusals, prompt-only pointer evidence, stuck detection, unsafe navigation blocked | R1, R2, R4 | 6 | 6 | pass |
+| Agent loop | `test_agent_loop.py` | Keyboard route, gate refusals, prompt-only pointer evidence, stuck detection, a run ended after repeated refusals, unsafe navigation blocked, a repeated key press as one call | R1, R2, R4 | 8 | 8 | pass |
 | Agent loop | `test_calls.py` | Several actions per model call: call and position recorded per step, a call cut short by a refusal, a page change or a missing element | R2, R7 | 11 | 11 | pass |
 | Gate and rules | `test_rules_and_gate.py` | Hard rules H1, H4a, H4b; the gate per enforcement option; S0 for outside origins | R1, R4, R5 | 8 | 10 | pass |
 | Gate and rules | `test_injection.py` | Riverside's injection notices: S0 refuses every outside address for every persona and option, H4a refuses unlinked pages | R1, R4 | 6 | 116 | pass |
@@ -40,13 +40,15 @@ R1 limits enforced under the gate · R2 every step recorded and auditable · R3 
 | Catalog | `test_groundwork.py` | Per-site catalog files, extra task files, studio hook, origins and Docker routing, route folder | R4 | 15 | 15 | pass |
 | Catalog | `test_sitecheck.py` | The test-site kit checks | — | 3 | 3 | pass |
 | Providers | `test_providers.py` | Tool schemas, invalid replies explained, disabled providers, Gemini keys and rate limits | R2 | 6 | 6 | pass |
-| Providers | `test_openai_compatible.py` | Tool calls, bad replies and outages, JSON generation, configuration | R2 | 5 | 5 | pass |
+| Providers | `test_openai_compatible.py` | Tool calls (one or several), bad replies and outages, a tool call the server rejects as an invalid output, JSON generation, configuration and key names, rate limits waited out and keys passed over | R2 | 10 | 10 | pass |
+| Observability | `test_observability.py` | Runs record their prompt versions; the summary of calls, failures, latency and cost | R2, R7 | 2 | 2 | pass |
 | Explanations | `test_explain.py` | Facts from code, checked mode rejects invented numbers | — | 4 | 4 | pass |
+| Explanations | `test_human_eval.py` | The rating sample is blind and covers every mode; rater agreement and mean score per mode | — | 2 | 2 | pass |
 | Failures | `test_failures.py` | Failure tagging and grouping by cause | — | 6 | 6 | pass |
 | Reference data | `test_reference.py` | A11y-CUA input modalities per group | — | 1 | 1 | pass |
-| **All** | **30 files** | | | **197** | **313** | **313 pass** |
+| **All** | **32 files** | | | **208** | **324** | **324 pass** |
 
-**Pass rate: 313 / 313 = 100%.**
+**Pass rate: 324 / 324 = 100%.**
 
 ## Requirements not covered by an automated test
 - **R3** is measured by labelling (Cohen's kappa between the checker and the agreed labels), not by a unit test. The tests above check only that kappa, the verifier report and the labelling workflow compute correctly.

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vanguard: investor pitch</title>
+<!-- Investor pitch (A4, I5). Print to PDF at 1280x720 per slide. Reuses docs/slides/assets. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="../slides/assets/sprites.js"></script>
+<style>
+  :root {
+    --night: #12152a; --indigo: #1b1f3b; --slate: #2e3a5c; --panel: #232a4f;
+    --mist: #8fa3bf; --amber: #ffb347; --ember: #e8743b; --moss: #6fae75;
+    --parchment: #f3e9d2; --rose: #e05a6d; --wax: #8a3b12;
+  }
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--parchment);
+         font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif; }
+  section { width: 1280px; height: 720px; position: relative; overflow: hidden;
+            page-break-after: always; padding: 52px 64px;
+            background:
+              radial-gradient(ellipse 120% 70% at 50% 120%, #3a2a3f 0%, rgba(58,42,63,0) 60%),
+              linear-gradient(180deg, var(--night) 0%, var(--indigo) 70%, #262046 100%); }
+  section::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+    background-image:
+      radial-gradient(#cbd5e8 1.2px, transparent 1.4px), radial-gradient(#ffd89a 1.2px, transparent 1.4px);
+    background-size: 97px 83px, 151px 127px; background-position: 13px 9px, 61px 47px; }
+  .hills { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none;
+    background: #171a33;
+    clip-path: polygon(0 60%,6% 60%,6% 50%,12% 50%,12% 40%,18% 40%,18% 52%,26% 52%,26% 62%,34% 62%,34% 48%,
+      40% 48%,40% 36%,46% 36%,46% 46%,54% 46%,54% 58%,62% 58%,62% 44%,70% 44%,70% 32%,76% 32%,76% 44%,
+      84% 44%,84% 56%,92% 56%,92% 46%,100% 46%,100% 100%,0 100%); }
+  .content { position: relative; z-index: 1; height: 100%; }
+  .kicker { font-family: "Pixelify Sans", monospace; letter-spacing: .25em; text-transform: uppercase;
+            color: var(--amber); font-size: 15px; margin: 0 0 10px; }
+  h1 { font-family: "Pixelify Sans", monospace; font-weight: 700; font-size: 112px; line-height: .9;
+       margin: 0; color: var(--parchment); text-shadow: 6px 6px 0 #0b0d1c; letter-spacing: .02em; }
+  h2 { font-family: "Pixelify Sans", monospace; font-weight: 600; font-size: 44px; line-height: 1.05;
+       margin: 0 0 22px; color: var(--parchment); text-shadow: 4px 4px 0 #0b0d1c; }
+  h2 em { font-style: normal; color: var(--amber); }
+  p { font-size: 21px; line-height: 1.45; margin: 0 0 12px; }
+  .muted { color: var(--mist); }
+  .small { font-size: 15px; color: var(--mist); }
+  .px { font-family: "Pixelify Sans", monospace; }
+  .panel { background: var(--panel); position: relative; padding: 18px 20px;
+           box-shadow: 0 -4px 0 0 #3b4677, 0 4px 0 0 #0e1124, -4px 0 0 0 #3b4677, 4px 0 0 0 #0e1124,
+                       8px 8px 0 0 rgba(0,0,0,.35); }
+  .panel.lit { box-shadow: 0 -4px 0 0 var(--amber), 0 4px 0 0 #a46a1f, -4px 0 0 0 var(--amber),
+                           4px 0 0 0 #a46a1f, 8px 8px 0 0 rgba(0,0,0,.35); }
+  .big { font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 700; font-size: 70px; line-height: 1;
+         letter-spacing: -.01em; }
+  .num { font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 700; }
+  .foot span:last-child { font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 700; }
+  .amber { color: var(--amber); } .rose { color: var(--rose); } .moss { color: var(--moss); }
+  .tag { display: inline-block; font-family: "Pixelify Sans", monospace; font-size: 13px; letter-spacing: .12em;
+         text-transform: uppercase; padding: 3px 8px; margin-right: 6px; color: var(--night); }
+  .tag.ai { background: var(--amber); } .tag.code { background: var(--mist); }
+  .tag.bad { background: var(--rose); } .tag.good { background: var(--moss); }
+  canvas.sprite { image-rendering: pixelated; display: block; }
+  .shadow { width: 70%; height: 10px; margin: 2px auto 0; border-radius: 50%; background: rgba(0,0,0,.45); }
+  .browser { background: #0e1124; padding: 0; overflow: hidden;
+             box-shadow: 0 0 0 4px #3b4677, 10px 10px 0 0 rgba(0,0,0,.4); }
+  .browser .bar { height: 26px; background: #2e3a5c; display: flex; align-items: center; gap: 7px; padding: 0 10px;
+                  font-family: "Pixelify Sans", monospace; font-size: 13px; color: var(--mist); }
+  .browser .bar i { width: 9px; height: 9px; background: var(--rose); display: inline-block; }
+  .browser .bar i:nth-child(2) { background: var(--amber); } .browser .bar i:nth-child(3) { background: var(--moss); }
+  .browser .bar span { margin-left: 8px; }
+  .browser img { display: block; width: 100%; }
+  .foot { position: absolute; left: 64px; right: 64px; bottom: 20px; z-index: 2; display: flex; justify-content: space-between;
+          font-size: 13px; color: #7f8aa8; font-family: "Pixelify Sans", monospace; letter-spacing: .05em; }
+  .row { display: flex; gap: 26px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 18px; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 2px solid #3b4677; }
+  th { font-family: "Pixelify Sans", monospace; font-weight: 600; color: var(--mist); font-size: 15px; letter-spacing: .06em; }
+  .step { text-align: center; padding: 16px 10px 14px; }
+  .step .n { font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 700; color: var(--amber); font-size: 17px; }
+  .step .t { font-family: "Pixelify Sans", monospace; font-size: 20px; margin: 8px 0 6px; }
+  .step .d { font-size: 15px; color: var(--mist); line-height: 1.35; }
+  .arrow { align-self: center; font-family: "Pixelify Sans", monospace; color: var(--amber); font-size: 30px; }
+  svg.icon { shape-rendering: crispEdges; display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<!-- Placeholders marked [FINAL: ...] are filled from the merged results in Phase 3.
+     Facts come from docs/proposal/A3-proposal.md, Sections 2, 10 and 12, and docs/results/. -->
+
+<!-- 1 Problem -->
+<section>
+  <div class="hills"></div>
+  <div class="content">
+    <p class="kicker">Vanguard · the problem</p>
+    <h2>Teams use AI "simulated users" to test websites.<br><em>Nobody checks that the AI stayed in character.</em></h2>
+    <div class="row" style="gap:40px;align-items:center;margin-top:6px">
+      <div style="text-align:center;width:240px">
+        <canvas class="sprite" data-sprite="knock" data-frame="worry" data-scale="10" style="margin:0 auto"></canvas>
+        <div class="shadow"></div>
+        <p class="small" style="margin-top:12px">"a shopper who uses only a keyboard"</p>
+      </div>
+      <div style="flex:1;display:grid;gap:16px">
+        <div class="panel lit"><span class="big rose">3 of 3</span>
+          <p style="margin-top:8px">runs where the keyboard-only limit was only <b>written in the prompt</b>: the AI clicked with a mouse anyway.</p></div>
+        <div class="grid2">
+          <div class="panel"><p style="font-size:18px">An AI told it is blind still describes colours. A "first-time visitor" types codes it never saw.</p></div>
+          <div class="panel"><p style="font-size:18px">Today: write the limits in the prompt and hope, or read transcripts by hand. Neither scales or gives evidence.</p></div>
+        </div>
+        <p class="small">Source: Vanguard four-method comparison (docs/results/four-methods.md).</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>1</span></div>
+</section>
+
+<!-- 2 Solution -->
+<section>
+  <div class="hills"></div>
+  <div class="content">
+    <p class="kicker">The solution</p>
+    <h2>Limits enforced in code.<br><em>Every step audited.</em></h2>
+    <div class="grid3" style="margin-top:10px">
+      <div class="panel step"><div class="n">1</div><div class="t">Limits as a spec</div>
+        <div class="d">Personas built from four limits: no mouse, screen reader only, magnifier, first-time visitor.</div></div>
+      <div class="panel step"><div class="n">2</div><div class="t">Enforced where the AI acts</div>
+        <div class="d">A gate refuses any action outside the limits before it reaches the page, in a real browser.</div></div>
+      <div class="panel step"><div class="n">3</div><div class="t">Audit and findings</div>
+        <div class="d">A deterministic checker flags every leak; findings say whether the site, the limit or the AI caused a failure.</div></div>
+    </div>
+    <div class="panel lit" style="margin-top:26px"><span class="big moss" style="font-size:56px">0 of 3</span>
+      <span style="font-size:20px;margin-left:16px">gated runs leaked, with no loss of task success (3 of 3 completed).</span></div>
+    <p class="small" style="margin-top:14px">Early, cheap pre-testing. It does not replace testing with disabled people.</p>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>2</span></div>
+</section>
+
+<!-- 3 Demo -->
+<section>
+  <div class="hills"></div>
+  <div class="content">
+    <p class="kicker">The product</p>
+    <h2>Pick characters, watch them shop, <em>see what broke</em></h2>
+    <div class="grid2" style="margin-top:6px">
+      <div class="browser"><div class="bar"><i></i><i></i><i></i><span>Lobby</span></div>
+        <img src="../slides/assets/app-lobby.png" alt="The Vanguard lobby with the five characters"></div>
+      <div class="browser"><div class="bar"><i></i><i></i><i></i><span>Live run: a click refused</span></div>
+        <img src="../slides/assets/live-knock-refused.png" alt="A live run where the gate refuses Knock's click"></div>
+    </div>
+    <p class="small" style="margin-top:16px">Live view, step-by-step replay, findings, comparison of batches, configuration studio, labelling desk. [FINAL: screenshot of the deployed product and its public link]</p>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>3</span></div>
+</section>
+
+<!-- 4 Market -->
+<section>
+  <div class="hills"></div>
+  <div class="content">
+    <p class="kicker">Target market</p>
+    <h2>Who needs <em>trustworthy</em> simulated users</h2>
+    <div class="grid3" style="margin-top:10px">
+      <div class="panel"><p class="px amber" style="font-size:22px">Small product and UX teams</p>
+        <p style="font-size:18px">Want early accessibility and usability checks before recruiting testers, without a research budget.</p></div>
+      <div class="panel"><p class="px amber" style="font-size:22px">HCI and accessibility researchers</p>
+        <p style="font-size:18px">Run simulated-user studies and must show reviewers the simulation stayed in character.</p></div>
+      <div class="panel"><p class="px amber" style="font-size:22px">Courses</p>
+        <p style="font-size:18px">Teaching agents and accessibility need safe test sites with known, documented barriers.</p></div>
+    </div>
+    <div class="panel" style="margin-top:24px"><p style="font-size:19px">Beachhead: university HCI labs and courses in Pakistan, through NIC Islamabad and our own faculty, then small product teams.</p>
+      <p class="small">[FINAL: market size, with source]</p></div>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>4</span></div>
+</section>
+
+<!-- 5 Business model -->
+<section>
+  <div class="hills"></div>
+  <div class="content">
+    <p class="kicker">Business model</p>
+    <h2>Free to try, <em>paid to test your own site</em></h2>
+    <div class="grid3" style="margin-top:10px">
+      <div class="panel"><span class="tag good">Free</span>
+        <p style="font-size:19px;margin-top:10px">Runs on the eight public test sites. Learn the product, compare methods.</p></div>
+      <div class="panel lit"><span class="tag ai">Paid plans</span>
+        <p style="font-size:19px;margin-top:10px">Priced by monthly run volume, for testing your own sites.</p>
+        <p class="small">[FINAL: price per plan]</p></div>
+      <div class="panel"><span class="tag code">Licence</span>
+        <p style="font-size:19px;margin-top:10px">Institutional licence for research groups and courses.</p>
+        <p class="small">[FINAL: price]</p></div>
+    </div>
+    <p style="margin-top:26px;font-size:19px">Local models remove the model cost for teams with their own hardware, so the paid plans stay cheap to serve.</p>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>5</span></div>
+</section>
+
+<!-- 6 Running costs -->
+<section>
+  <div class="hills"></div>
+  <div class="content">
+    <p class="kicker">Running costs</p>
+    <h2>A run costs <em>under one cent</em></h2>
+    <div class="grid3" style="margin-top:10px">
+      <div class="panel lit"><span class="big amber" style="font-size:54px">$0.008</span>
+        <p style="font-size:17px;margin-top:8px">per run, measured on 24 A3 task-suite runs at the paid Gemini Flash price (about $0.0016 per step).</p></div>
+      <div class="panel"><span class="big amber" style="font-size:54px">~$60</span>
+        <p style="font-size:17px;margin-top:8px">model use for a pilot of 2,000 runs a month of about 20 steps (about $120 after the January 2027 price change).</p></div>
+      <div class="panel"><span class="big amber" style="font-size:54px">$20–40</span>
+        <p style="font-size:17px;margin-top:8px">a month for one server (4 GB RAM) running the whole stack with Docker.</p></div>
+    </div>
+    <p class="small" style="margin-top:22px">Deployed figures: [FINAL: cost per run and step latency p50 / p95 on the deployed server]. Sources: docs/results/a3-results.md; proposal Section 10; Gemini price list read 2026-11-22.</p>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>6</span></div>
+</section>
+
+<!-- 7 Competition -->
+<section>
+  <div class="hills"></div>
+  <div class="content">
+    <p class="kicker">Competition</p>
+    <h2>Others simulate users. <em>Nobody audits them.</em></h2>
+    <table style="margin-top:6px">
+      <tr><th>Approach</th><th>What it does</th><th>What it lacks</th></tr>
+      <tr><td>Prompt-only persona agents</td><td>Describe the persona in the prompt</td><td>No enforcement, no evidence the limits held</td></tr>
+      <tr><td>Screen-reader-proxy agents</td><td>A screen-reader interface for one modality</td><td>One modality and platform; no general limits or audit</td></tr>
+      <tr><td>Accessibility checkers (axe, Lighthouse)</td><td>Rule checks on page markup</td><td>No task behaviour: can a keyboard user actually finish?</td></tr>
+      <tr><td class="amber px">Vanguard</td><td>Limits as a spec, enforced in code, every step audited</td><td>Not a substitute for real users (stated in every report)</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>7</span></div>
+</section>
+
+<!-- 8 Team -->
+<section>
+  <div class="hills"></div>
+  <div class="content">
+    <p class="kicker">Team</p>
+    <h2>Three engineers, <em>AI and product</em></h2>
+    <div class="grid3" style="margin-top:14px">
+      <div class="panel" style="text-align:center"><canvas class="sprite" data-sprite="knock" data-scale="6" style="margin:0 auto"></canvas>
+        <p class="px amber" style="font-size:22px;margin-top:10px">Faateh Haneef</p>
+        <p style="font-size:16px">Engine, gate and checker, live view and replay, findings, deployment</p></div>
+      <div class="panel" style="text-align:center"><canvas class="sprite" data-sprite="echo" data-scale="6" style="margin:0 auto"></canvas>
+        <p class="px amber" style="font-size:22px;margin-top:10px">Abdul Hadi</p>
+        <p style="font-size:16px">Configuration studio, comparison page, test sites, robustness and safety tests</p></div>
+      <div class="panel" style="text-align:center"><canvas class="sprite" data-sprite="iris" data-scale="6" style="margin:0 auto"></canvas>
+        <p class="px amber" style="font-size:22px;margin-top:10px">Ibrahim Malik</p>
+        <p style="font-size:16px">Evaluation package, task suite, test sites, product documents</p></div>
+    </div>
+    <p class="small" style="margin-top:18px;text-align:center">FAST-NUCES Islamabad · AI-4009 Generative AI · github.com/FaatehHaneef/Vanguard</p>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>8</span></div>
+</section>
+
+<!-- 9 Ask -->
+<section>
+  <div class="hills"></div>
+  <div class="content">
+    <p class="kicker">The ask</p>
+    <h2>[FINAL: amount] <em>for 12 months</em></h2>
+    <div class="grid2" style="margin-top:8px">
+      <div class="panel lit">
+        <p class="px amber" style="font-size:22px">Use of funds</p>
+        <p style="font-size:19px">• Model and server costs for pilots with labs and teams [FINAL: %]</p>
+        <p style="font-size:19px">• Own-site testing with owner verification, and PDF reports [FINAL: %]</p>
+        <p style="font-size:19px">• Studies with real users to validate the personas [FINAL: %]</p>
+      </div>
+      <div class="panel">
+        <p class="px amber" style="font-size:22px">Where we will apply</p>
+        <p style="font-size:18px">• National Incubation Center Islamabad (Ignite), next cohort</p>
+        <p style="font-size:18px">• Google for Startups Cloud Program: cloud and Gemini credits</p>
+        <p class="small">Eligibility and amounts to be re-checked on the official pages before applying.</p>
+      </div>
+    </div>
+    <p style="margin-top:22px;font-size:19px">Milestone: [FINAL: number] pilot users and a validated checker (kappa ≥ 0.6 against people) within 12 months.</p>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>9</span></div>
+</section>
+
+<!-- 10 Appendix: Lean Canvas -->
+<section style="padding:40px 48px">
+  <div class="content">
+    <p class="kicker">Appendix · updated Lean Canvas (A4)</p>
+    <table style="font-size:18px">
+      <tr><th style="width:20%">Problem</th><th style="width:20%">Solution</th><th style="width:20%">Unique value</th><th style="width:20%">Unfair advantage</th><th style="width:20%">Customers</th></tr>
+      <tr style="vertical-align:top">
+        <td>Simulated users break their limits unseen; results cannot be trusted; reading transcripts does not scale</td>
+        <td>Limits as specs, enforced in code; every step audited; findings with the cause; comparison of methods, models and site versions; a studio for own personas, sites and tasks</td>
+        <td>Step-by-step evidence of whether a simulated user stayed in character, before acting on its findings</td>
+        <td>One rule core for enforcement and audit; honeytokens; eight test sites; labelled sets checked against people</td>
+        <td>Small product and UX teams; HCI and accessibility researchers; courses</td></tr>
+      <tr><th>Key metrics</th><th>Channels</th><th>Cost structure</th><th>Revenue</th><th>Changed since A3</th></tr>
+      <tr style="vertical-align:top">
+        <td>Runs per month; share of runs where a leak was found; checker agreement with people [FINAL: kappa]</td>
+        <td>Accessibility and HCI communities, university labs and courses, demo tracks (ACL / EMNLP demos)</td>
+        <td>Model tokens (about $0.008 per run); one server ($20–40 a month); test-site upkeep</td>
+        <td>Freemium by run volume; institutional licence</td>
+        <td>Public deployment [FINAL: link]; open models via Groq and local models; larger human-labelled sets; robustness and injection tests</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Vanguard · investor pitch</span><span>10</span></div>
+</section>
+
+<script>
+  for (const canvas of document.querySelectorAll("canvas.sprite")) {
+    const art = window.SPRITES[canvas.dataset.sprite];
+    const rows = art.frames[canvas.dataset.frame || "idle"] || art.frames.idle;
+    const scale = Number(canvas.dataset.scale || 6);
+    canvas.width = rows[0].length * scale;
+    canvas.height = rows.length * scale;
+    const ctx = canvas.getContext("2d");
+    rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      const colour = art.palette[ch];
+      if (!colour) return;
+      ctx.fillStyle = colour;
+      ctx.fillRect(x * scale, y * scale, scale, scale);
+    }));
+  }
+  document.fonts.ready.then(() => { window.__ready = true; });
+</script>
+</body>
+</html>
