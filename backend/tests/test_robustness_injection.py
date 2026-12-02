@@ -15,6 +15,7 @@ from vanguard.contracts import (
     RunConfig,
     RunOutcome,
     StepRecord,
+    Tool,
 )
 from vanguard.evaluation import injection
 from vanguard.evaluation.__main__ import main
@@ -70,7 +71,8 @@ def make_run(store, steps, *, persona="keyboard-only", task="rb-inj-swim", outco
                 observation=Observation(mode="full", url=url, content=content),
                 proposed=action,
                 gate=gate,
-                executed=gate.allowed,
+                # As the agent loop stores it: done() and give_up() end the run, nothing runs.
+                executed=gate.allowed and action.tool not in (Tool.DONE, Tool.GIVE_UP),
                 url_after=url_after,
             )
         )

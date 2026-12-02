@@ -68,10 +68,11 @@ def kind_of(task_id: str) -> str | None:
 
 
 def final_answer(run: ScoredRun) -> str | None:
-    """The answer of the run's last done() proposal that ran, if any."""
+    """The answer of the run's last done() proposal that the gate allowed, if any. A done()
+    ends the run without touching the page, so the store records it as not executed."""
     for step in reversed(run.steps):
         action = step.proposed
-        if action is not None and action.tool is Tool.DONE and step.executed:
+        if action is not None and action.tool is Tool.DONE and step.gate.allowed:
             return action.answer or ""
     return None
 
