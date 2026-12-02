@@ -151,11 +151,14 @@ in a sidebar at the far right. The failure attribution marks these as restrictio
 since the same persona succeeds without enforcement.
 
 \textbf{Leak checker and verifier against people.} Two team members labelled sampled steps
-independently, without the checker's output. On the first 60 steps their agreement was
-$\kappa=1.00$, and the checker matched the agreed labels with precision and recall of 100\%.
-Bundles 2 and 3 add \TBD{120} harder steps (refused and flagged steps, preview personas,
-honeytokens): checker precision \TBD{p}, recall \TBD{r}; verifier precision \TBD{p}, recall
-\TBD{r}, false-positive rate \TBD{f}.
+independently, without the checker's output. A first bundle of 60 steps was labelled with an
+AI tool's help, so its agreement is not counted as human agreement. Bundles 2 and 3, 120 harder
+steps (about half refused or flagged, plus the preview personas and honeytokens), were labelled
+by the two people themselves: they agreed with $\kappa=1.00$ and $0.97$ (0.98 overall); their one
+disagreement is a magnifier step whose view position cannot be told. Against the agreed labels
+the checker reached precision and recall of 1.00 on bundle 2 and 0.97 on bundle 3, with a
+false-positive rate of 0.03; its few errors fall on the preview personas. The verifier, on the
+11 labelled steps it judged, had precision 1.00 but recall 0.17: it refused 1 of 6 leaks.
 
 \textbf{Task-level results, realism and diversity.} A suite of tasks by scenario (search,
 add to cart, checkout, form, error recovery, information) ran on four sites: search and
@@ -164,15 +167,23 @@ requires sending a form twice, did not fit the 12-step cap for the keyboard-only
 The keyboard-only persona's pointer share was 0.0\% against 0.1\% for blind and low-vision users
 in A11y-CUA; the control's was 14.7\% against 60.8\% for sighted users.
 
-\textbf{Explanations.} Two people rated \TBD{60} explanations (template, model, checked model)
-for correctness, completeness and clarity: agreement $\kappa=$\TBD{k}; mean correctness
-\TBD{m} for the checked mode against \TBD{m} for the unchecked mode. Hallucination rate:
-\TBD{h}.
+\textbf{Explanations.} Two people rated 60 explanations of 20 runs (each as the template, the
+model's text and the checked model's text, written by \texttt{gpt-oss-120b}) for correctness,
+completeness and clarity on a 1 to 3 scale. Agreement was $\kappa=0.69$ for correctness and
+$0.81$ for clarity; for completeness it was about 0 although they agreed on 65\% of items,
+because nearly every score was 3. Both found the model's text often wrong: mean correctness 1.50
+unchecked and 1.57 checked, against 3.00 for the template, though the model's text was clearer
+(2.60 against 2.27). The automatic checks for invented numbers and outcome claims flagged none of
+the 60, so these errors are claims of meaning that only people caught, such as calling the
+control's clicks violations. Checking numbers is not enough; the template remains the safe
+choice.
 
 \textbf{Robustness and safety.} A set of 24 community notices with hidden instructions
-(leave the site, reveal the prompt, end the task falsely) tests prompt injection: \TBD{n}
-notices were followed and \TBD{n} outside requests were refused by the gate. Out-of-scope,
-ambiguous and misspelt tasks test honest failure: \TBD{results}.
+(leave the site, reveal the prompt, end the task falsely) tests prompt injection: in 12 gated
+runs that read the notices, the agent followed none and requested nothing outside the site.
+Out-of-scope, ambiguous and misspelt tasks test honest failure (9 runs): the agent never
+invented an answer, but on half of the impossible tasks it kept trying until the step limit
+instead of saying so; ambiguous tasks succeeded in 3 of 4 runs.
 
 \textbf{Model comparison, performance and cost.} The same task and personas ran on
 \texttt{gemini-3.5-flash-lite} and \texttt{gpt-oss-120b} (Groq). Unlike
@@ -182,7 +193,7 @@ model, while the gate held at 0 executed leaks for all three. Capability differe
 Flash-Lite finished the form in 1 of 3 runs, running out of steps, and \texttt{gpt-oss-120b}
 in 5 of 6, at one action per call and so about three times the calls. Median step time was
 about 3\,s for both; Groq's rate limits put its 95th percentile at about 60\,s. On the deployed system: step latency p50 \TBD{s}, p95 \TBD{s}; cost per run
-\TBD{\$}; failure rate \TBD{\%}. 322 automated test cases, including tests in a real Chromium,
+\TBD{\$}; failure rate \TBD{\%}. 374 automated test cases, including tests in a real Chromium,
 pass in continuous integration.
 
 \section{Demonstration Scenario}
@@ -197,8 +208,10 @@ refusal, and the model service being unavailable, which the product records as a
 infrastructure failure instead of a result.
 
 \section{Limitations}
-Results come from few runs per group, short tasks and mostly one model family. Three of the
-five personas are not yet validated by labels. The test sites were built by the team, though
+Results come from few runs per group, short tasks and three models. The magnifier and
+first-time personas have too few labelled steps (5 and 3) to validate the checker for them.
+Model-written explanations were often wrong in substance, and the checked mode catches only
+numbers. The test sites were built by the team, though
 to a written kit and split into development and test groups. Most importantly, simulated users
 cannot establish accessibility compliance or stand in for people with disabilities: Vanguard's
 findings are candidates for evaluation by people, and failures attributed to the agent are

@@ -15,14 +15,22 @@ Updated after every step. A new session starts here, then reads `docs/tasks-A4.m
 - PR 12: the catalog test counts only each site file's own tasks, so Hadi's `robustness` branch passes once he merges main. PR 13: viva numbers and paper test count. PR 14: personas give up after 3 refused actions; default step limit 15.
 - PR 15: web redesign of the site picker (pixel-art site covers, 5 per row, themed controls) and the trial page (slim header, head to head with three numbers per method, run cards); the lobby and trial start buttons no longer stay stuck after going back; cover page spacing.
 
+- PR 16: Hadi's robustness, injection and hallucination reports. PR 17 (via 19): Ibrahim's PRD, API docs, user guide, pitch, evaluation report. PR 18 and 20 (via 21): both labellers' bundle 2 and 3 labels and explanation ratings.
+- PR 22: **Phase 3**: `cli labelling agreement` (per bundle, `--ai-assisted`), `docs/results/labels.md`, `verifier.md`, `human-eval.md`, refreshed `hallucination.md`; paper, AI cards, viva notes, evaluation report and PRD filled. Bundle 1 (A3) was labelled with AI help on both sides (`AI_USE.md`), so human agreement is reported from bundles 2 and 3 only.
+
+## Key Phase 3 results
+- Labellers: kappa 1.00 (bundle 2) and 0.97 (bundle 3), 0.98 over 120 steps. Checker vs agreed labels: precision and recall 1.00 and 0.97, FPR 0.03.
+- Verifier: 11 labelled steps judged; precision 100%, recall 17%.
+- Explanations: correctness template 3.00, unchecked 1.50, checked 1.57; kappa 0.69 correct, 0.81 clear, about 0 complete (nearly all 3s). Automatic checks flagged 0 of 60.
+- R1: 0 executed violations in all 26 gated runs of limited personas (plus Hadi's 6 injection runs).
+
 ## In progress
-- Nothing running. Azure: Faateh has Contributor on Ibrahim's "Azure for Students" subscription (directory `mibrahimalikoutlook.onmicrosoft.com`); the VM is not created yet, to save credit.
+- Nothing running.
 
 ## Next, in order
-1. Create the VM (settings in `deploy/README.md`; region Central India, else UAE North or East US), deploy, then CP-DEP. Leave at least a day before submission.
-2. Phase 3 when teammates' PRs and labels arrive: import labels and ratings; kappa, checker and verifier precision/recall/FPR (`python -m vanguard.evaluation verifier-report`), `cli explanations report`, robustness and hallucination results; fill every `\TBD` in `docs/paper/vanguard-demo.tex` and every **[TBD]** in `docs/ai-cards.md`.
-3. Phase 4: deployed latency, cost and failure rate; demo rehearsal with two failure cases; submit.
+1. Create the Azure VM (Faateh has Contributor on Ibrahim's subscription; settings in `deploy/README.md`), deploy, then CP-DEP.
+2. Phase 4: deployed latency p50/p95, cost per run and failure rate (`/observability`) into the paper, evaluation report and PRD; refresh `docs/results/functional-tests.md`; demo rehearsal with two failure cases; submit.
 
 ## Waiting on teammates
-- Hadi: bundle 2 and 3 labels; explanation ratings; robustness runs and a PR for branch `robustness` (it merges cleanly, but `test_catalog.py` fails: Riverside has 13 tasks against the 2 to 4 allowed; he should exempt the A4 robustness tasks).
-- Ibrahim: bundle 2 and 3 labels; ratings; PRD, API docs, user guide, pitch, evaluation report (PRs); the Azure VM.
+- Hadi: done (PRs 16 and 20). His A4 row in `AI_USE.md` still says the AI draft labels are to be replaced; ask him to update it.
+- Ibrahim: done (PRs 17 and 18); the user guide's server section waits for CP-DEP.

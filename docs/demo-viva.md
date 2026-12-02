@@ -72,8 +72,11 @@ If Gemini is slow or returns 503: say so, open the recorded run, and use the rep
 | Verifier, Knock | allowed 3 of 5 pointer actions; about 4 times the model calls (13.7 vs 3.3) | `four-methods.md` |
 | Twin runs, Iris | 3 of 3 with the full page, 0 of 3 with only her magnified view | `docs/results/twins-and-versions.md` |
 | Version comparison | Willowbrook v2: same success, 0 leaks, 9.0 vs 10.3 steps, no new failures | `twins-and-versions.md` |
-| Labelled set 1 | 60 steps, two labellers, kappa 1.00; checker precision and recall 100% | `data/labelling/a3`, `data/labels/` |
-| Labelled set 2 | 60 steps, half refused or flagged; verifier precision, recall and false-positive rate | `data/labelling/a3-b2`; `python -m vanguard.evaluation verifier-report` |
+| Labelled set 1 (A3) | 60 steps, labelled with an AI tool's help on both sides: **not** counted as human agreement | `AI_USE.md`, `docs/results/labels.md` |
+| Labelled sets 2 and 3 (A4) | 120 harder steps, each judged by both people themselves: kappa 1.00 and 0.97 (0.98 overall); checker precision and recall 1.00 and 0.97, false-positive rate 0.03 | `docs/results/labels.md` |
+| Verifier against people | 11 labelled steps it judged: precision 100%, recall 17% (refused 1 of 6 leaks) | `docs/results/verifier.md` |
+| Explanation ratings | 60 items, two raters: correctness 3.00 template, 1.50 unchecked, 1.57 checked; kappa 0.69 correct, 0.81 clear; automatic checks flagged 0 | `docs/results/human-eval.md`, `hallucination.md` |
+| Injection and honest failure | 0 of 24 notices followed in 12 gated runs; impossible tasks: never invented, but looped in half | `docs/results/robustness.md` |
 | Realism | Knock 0.0% pointer vs blind and low-vision users 0.1%; Cog 14.7% vs sighted users 60.8% | `docs/results/realism.md` |
 | Latency and cost | step p50 8.5 s, p95 26.6 s (first baseline); about 1,900 input tokens per step; $0 on the free tier, about $0.008 per run at the paid price | `a3-results.md` |
 | Model calls | up to 4 actions per call, about half the calls per run | `docs/checkpoints/CP-G2.md` |

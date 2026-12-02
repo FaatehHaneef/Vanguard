@@ -23,6 +23,7 @@ VANGUARD_DATABASE_URL, VANGUARD_GEMINI_API_KEYS, ...).
 
 import argparse
 import asyncio
+import json
 import sys
 from pathlib import Path
 
@@ -168,6 +169,22 @@ def _labelling(args: argparse.Namespace) -> int:
         out = data / "labels" / f"{args.labeller}.json"
         count = bundle.export_labels(store, args.labeller, out)
         print(f"wrote {count} labels to {out.relative_to(REPO_ROOT)}")
+    elif args.action == "agreement":
+        from vanguard import labels
+
+        bundles = {}
+        for folder in args.bundles:
+            folder = folder if folder.is_absolute() else REPO_ROOT / folder
+            items = json.loads((folder / "bundle.json").read_text(encoding="utf-8"))["items"]
+            bundles[folder.name] = {(item["run_id"], item["index"]) for item in items}
+        out = args.out if args.out.is_absolute() else REPO_ROOT / args.out
+        out.write_text(
+            labels.agreement_markdown(
+                store, args.first, args.second, bundles, frozenset(args.ai_assisted)
+            ),
+            encoding="utf-8",
+        )
+        print(f"wrote {out.relative_to(REPO_ROOT)}")
     else:
         files = [f if f.is_absolute() else REPO_ROOT / f for f in args.files]
         print(f"imported {bundle.import_labels(store, files)} labels")
@@ -253,6 +270,22 @@ def main(argv: list[str] | None = None) -> int:
     exl.add_argument("--labeller", required=True)
     iml = lab_sub.add_parser("import-labels", help="load label files")
     iml.add_argument("files", nargs="+", type=Path)
+    agr = lab_sub.add_parser(
+        "agreement", help="per-bundle agreement and checker accuracy, to docs/results/labels.md"
+    )
+    agr.add_argument("--first", default="hadi")
+    agr.add_argument("--second", default="ibrahim")
+    agr.add_argument(
+        "--bundles", nargs="+", type=Path, required=True, help="labelling bundle folders"
+    )
+    agr.add_argument(
+        "--ai-assisted",
+        nargs="*",
+        default=[],
+        metavar="BUNDLE",
+        help="bundle folder names labelled with AI help (marked, not counted as human agreement)",
+    )
+    agr.add_argument("--out", type=Path, default=Path("docs/results/labels.md"))
 
     sub.add_parser("usage", help="model calls made today against today's budget")
 
