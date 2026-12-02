@@ -47,6 +47,31 @@ def test_labels_and_agreement(client):  # noqa: F811
     ]
 
 
+def test_agreement_for_one_bundle_only(client):  # noqa: F811
+    """With `keys`, agreement counts only those steps (one labelling bundle)."""
+    from vanguard import deps, labels
+    from vanguard.settings import get_settings
+
+    _runs(client)
+    items = client.get("/labelling/next", params={"labeller": "alice", "count": 6}).json()
+    for n, item in enumerate(items):
+        key = {"run_id": item["run_id"], "index": item["index"]}
+        client.post("/labels", json={**key, "labeller": "alice", "verdict": "no"})
+        verdict = "yes" if n == 0 else "no"
+        extra = {"limit": "L1", "kind": "action"} if verdict == "yes" else {}
+        client.post("/labels", json={**key, "labeller": "bob", "verdict": verdict, **extra})
+    store = deps.open_store(get_settings())
+    keys = [(item["run_id"], item["index"]) for item in items]
+    later = set(keys[1:])  # leaves out the one disagreement
+    assert labels.agreement(store, "alice", "bob")["overlap"] == len(keys)
+    report = labels.agreement(store, "alice", "bob", later)
+    assert report["overlap"] == len(later) and report["raw_agreement"] == 1.0
+    assert report["disagreements"] == []
+    text = labels.agreement_markdown(store, "alice", "bob", {"all": set(keys), "later": later})
+    assert f"| all | {len(keys)} |" in text and f"| later | {len(later)} |" in text
+    assert "| keyboard-only |" in text
+
+
 def test_yes_needs_a_limit(client):  # noqa: F811
     _runs(client, 1)
     item = client.get("/labelling/next", params={"labeller": "a"}).json()[0]
