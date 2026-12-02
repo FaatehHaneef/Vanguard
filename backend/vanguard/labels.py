@@ -301,7 +301,8 @@ def agreement_markdown(
     overall = agreement(store, first, second, human_keys)
     lines += [
         "",
-        f"Human agreement, over the {overall['overlap']} steps judged by the two people themselves: "
+        f"Human agreement, over the {overall['overlap']} steps judged by the two people "
+        "themselves: "
         f"labellers' kappa {_rate(overall.get('kappa'))}, "
         f"exact agreement {overall.get('raw_agreement', 0):.0%}.",
     ]
