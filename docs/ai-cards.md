@@ -1,6 +1,6 @@
 # AI cards
 
-One card for each AI component in Vanguard. Every number comes from `docs/results/`; values marked **[TBD]** are filled in from the final regenerated results.
+One card for each AI component in Vanguard. Every number comes from `docs/results/`.
 
 ---
 
