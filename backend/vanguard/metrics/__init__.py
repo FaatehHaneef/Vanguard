@@ -16,6 +16,7 @@ generator may describe them but never produces or changes a number.
 """
 
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 
 from vanguard.checker import RunLeakage, pointer_evidence
@@ -87,6 +88,15 @@ def verifier_scores(
     return len(judged), precision, recall
 
 
+def step_cost(step: StepRecord, price_in_per_mtok: float, price_out_per_mtok: float) -> float:
+    """A step's recorded cost, or its tokens at the given price (0 means free tier)."""
+    return (
+        step.cost_usd
+        or (step.input_tokens * price_in_per_mtok + step.output_tokens * price_out_per_mtok)
+        / 1_000_000
+    )
+
+
 def run_metrics(
     summary: RunSummary,
     steps: list[StepRecord],
@@ -94,13 +104,17 @@ def run_metrics(
     *,
     price_in_per_mtok: float = 0.0,
     price_out_per_mtok: float = 0.0,
+    price_of: Callable[[str | None], tuple[float, float]] | None = None,
 ) -> RunMetrics:
+    """price_of, when given, prices each step by its own model (Settings.price_of);
+    otherwise every step uses price_in_per_mtok and price_out_per_mtok."""
     n = len(steps)
     latencies = [step.latency_ms for step in steps]
     tokens_in = sum(step.input_tokens for step in steps)
     tokens_out = sum(step.output_tokens for step in steps)
     recorded_cost = sum(step.cost_usd for step in steps)
-    priced = (tokens_in * price_in_per_mtok + tokens_out * price_out_per_mtok) / 1_000_000
+    prices = price_of or (lambda _model: (price_in_per_mtok, price_out_per_mtok))
+    priced = sum(step_cost(step, *prices(step.model)) for step in steps)
     verifier_steps, verifier_precision, verifier_recall = verifier_scores(steps, leakage)
     return RunMetrics(
         run_id=summary.id,

@@ -1,18 +1,19 @@
 """AI observability: every model call, summarised from the stored steps.
 
-Each step already records its model, latency, tokens, cost and any model error, and each
+Each step already records its model, latency, tokens and any model error, and each
 run records its prompt versions (RunConfig.prompt_versions). This module reads them back:
 calls, failures and latency per model and prompt version, plus the most recent failed
 runs, for a time window. Nothing is sampled or estimated.
 """
 
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel, Field
 
 from vanguard.contracts import RunOutcome
-from vanguard.metrics import percentile
+from vanguard.metrics import percentile, step_cost
 from vanguard.store import RunStore
 
 
@@ -45,11 +46,23 @@ class Observability(BaseModel):
     recent_failures: list[FailedRun]
 
 
+def _free(_model: str | None) -> tuple[float, float]:
+    return 0.0, 0.0
+
+
 def _aware(moment: datetime) -> datetime:
     return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
 
 
-def summary(store: RunStore, hours: float = 24, now: datetime | None = None) -> Observability:
+def summary(
+    store: RunStore,
+    hours: float = 24,
+    now: datetime | None = None,
+    *,
+    price_of: Callable[[str | None], tuple[float, float]] | None = None,
+) -> Observability:
+    """Cost per call is the step's recorded cost or, when none was recorded, its tokens at
+    its model's price (Settings.price_of, as in run metrics); no prices means free tier."""
     since = (now or datetime.now(UTC)) - timedelta(hours=hours)
     groups: dict[tuple[str, str], dict] = defaultdict(
         lambda: {
@@ -88,7 +101,7 @@ def summary(store: RunStore, hours: float = 24, now: datetime | None = None) -> 
                 group["invalid"] += step.proposed is None
                 group["in"] += step.input_tokens
                 group["out"] += step.output_tokens
-                group["cost"] += step.cost_usd
+                group["cost"] += step_cost(step, *(price_of or _free)(step.model))
             if step.verifier is not None:
                 group["verifier"] += 1
     usage = [

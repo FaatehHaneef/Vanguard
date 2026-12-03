@@ -69,6 +69,15 @@ class Settings(BaseSettings):
     # provider's current price list, never guessed.
     price_in_per_mtok: float = 0.0
     price_out_per_mtok: float = 0.0
+    # Per-model prices, which take precedence: {"model": [input, output]} per million tokens,
+    # for example {"openai/gpt-oss-120b": [0.33, 0.71]}. Other models use the two above.
+    model_prices: dict[str, tuple[float, float]] = {}
+
+    def price_of(self, model: str | None) -> tuple[float, float]:
+        """(input, output) price per million tokens for this model."""
+        if model and model in self.model_prices:
+            return self.model_prices[model]
+        return self.price_in_per_mtok, self.price_out_per_mtok
 
     max_steps_per_run: int = 15
     # The model may return up to this many actions in one call (tool calls in order).
