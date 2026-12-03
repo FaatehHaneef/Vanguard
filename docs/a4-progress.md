@@ -30,13 +30,43 @@ Updated after every step. A new session starts here, then reads `docs/tasks-A4.m
 - Auto-deploy on: repository secrets `DEPLOY_HOST` and `DEPLOY_SSH_KEY` (a separate `github-actions-deploy` key in the server's `authorized_keys`).
 - First deployed trial: keyboard-only, Tallowmere buy-one, gate, Gemini Flash-Lite. Live view worked; gate refused 1 click; step limit reached on the product page; 15 calls, p50 3.8 s, p95 5.6 s.
 
-## In progress
-- The deployed instance is collecting latency, cost and failure-rate numbers in `/observability`.
+## Checkpoint, 3 December 2026 (night): resume here
+**Branch `docs` (PR #26, open) holds all unmerged work, and 8 local commits on it are not pushed yet.** Local `main` matches GitHub. Start with `git switch docs` and check that `git status` is clean.
 
-## Next, in order
-1. Ibrahim: the user guide's server section (8.3) from the deployment notes above and `deploy/README.md`.
-2. Phase 4: deployed latency p50/p95, cost per run and failure rate (`/observability`) into the paper, evaluation report and PRD; refresh `docs/results/functional-tests.md`; demo rehearsal with two failure cases; submit.
+**GitHub Actions minutes are almost used up (about 2,800 of 3,000).** Push once, open no extra PRs, and never push just to test. CI now skips docs-only changes (`.github/workflows/ci.yml`, `paths-ignore`), so the next push runs CI one last time for that file only.
 
-## Waiting on teammates
-- Hadi: done (PRs 16 and 20). His A4 row in `AI_USE.md` still says the AI draft labels are to be replaced; ask him to update it.
-- Ibrahim: done (PRs 17 and 18); the user guide's server section waits for CP-DEP.
+### Done today
+- CP-DEP: live at https://74.241.248.161.sslip.io (section above). The user guide's server section, deploy notes, product README and functional tests (374/374) are in PR #26.
+- Server prices set: `/observability` shows cost (Flash-Lite $0.30/$2.50, gpt-oss-120b $0.33/$0.71 per million tokens).
+- `docs/product/pricing.md` + `backend/scripts/cost_model.py`: predicted cost per run for Gemini paid, Gemini + Groq and Claude, and the agreed plans (Free, Starter $39, Team $149, Pro $399, licence from $1,200 a year, run credits, funding ask US$25,000). Decisions are in its Section 8.
+- Pitch filled except slide 6 (running costs); AI cards' TBD note removed.
+- Scripts in `backend/scripts/`: `deployed_stats.py` (cost, failures and latency from the public API), `resume_deployed_batches.py` (finishes the deployed batches), `check_keys.py` (which keys have quota; prints names only).
+
+### Deployed batches (2 personas x 2 options x 2 repeats = 8 runs each)
+| Batch | Model | Missing |
+|---|---|---|
+| deployed-willowbrook, deployed-northgate | Gemini Flash-Lite | 0 |
+| deployed-groq-tallowmere | Groq | 0 |
+| deployed-riverside | Gemini Flash-Lite | 4 |
+| deployed-tallowmere | Gemini Flash-Lite | 8 |
+| deployed-groq-riverside | Groq | 4 |
+
+All missing runs failed only on free-tier 429s: Groq's daily token cap (about 200K a day; a Groq run uses about 21K) and the server's Gemini keys. There were 0 other failures.
+
+Numbers so far (`python backend/scripts/deployed_stats.py`): Gemini 17 finished runs, $0.0030 per run, p50 3.0 s, p95 8.2 s, 0 invalid outputs. Groq 12 finished runs, $0.0085 per run, p50 9.6 s, p95 22.0 s, 11 invalid outputs in 150 calls.
+
+### Next, in order (4 December)
+1. `python backend/scripts/check_keys.py` (from the repo root) to see which local keys have quota. The server has its own `.env`, so a key that works locally may still be spent on the server.
+2. `python backend/scripts/resume_deployed_batches.py` finishes the riverside and tallowmere batches. Run it in the background; it takes about 1 to 2 hours.
+3. `python backend/scripts/deployed_stats.py` gives the final numbers. Write `docs/results/deployed.md` with them, then fill the last placeholders from it:
+   - pitch slide 6 (`docs/pitch/index.html`, the "Deployed figures" line, plus the comment at the top);
+   - paper `docs/paper/vanguard-demo.tex`, lines 195 to 196 (p50, p95, cost per run, failure rate);
+   - evaluation report `docs/report/evaluation-report.md`, lines 10, 21 and 168;
+   - PRD `docs/product/prd.md`, lines 10 and 78 to 80 (cost, latency, availability).
+   Report two failure rates: Vanguard's own failures (0 so far) and runs lost to model rate limits, on separate lines as in every Vanguard report.
+4. Check: `grep -rn "\[FINAL\|TBD" docs README.md` should find only the task files.
+5. Update this file, then **one push** of `docs` and merge PR #26.
+6. Final manual runs and human checks by the team on the deployed site.
+
+### Waiting on teammates
+- Nothing. Hadi's `AI_USE.md` row was updated (PR #24). The user guide's server section was written by us (PR #26).
