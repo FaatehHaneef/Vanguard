@@ -1,6 +1,6 @@
 # Commercial cost model and pricing proposal
 
-Draft, 3 December 2026. **Status: proposal for the team to decide.** None of the plan prices are agreed yet. The project itself spends nothing: every run so far used free tiers, so the real cost to date is $0. This document predicts what Vanguard would cost to run as a paid product, and suggests how to charge for it.
+3 December 2026. **Status: agreed for the pitch** (decisions in Section 8). These are predicted prices for a commercial product, not charges. The project itself spends nothing: every run so far used free tiers, so the real cost to date is $0. This document predicts what Vanguard would cost to run as a paid product, and suggests how to charge for it.
 
 Reproduce the cost tables with `python backend/scripts/cost_model.py`. The prices and run profiles are written down in that script.
 
@@ -102,7 +102,7 @@ This keeps one simple unit that follows our real cost, which grows with run dept
 | **Starter** | $39 / month | 1 verified own site; 100 credits; core personas (keyboard-only, low vision, first-time, unrestricted); findings report | $12 / $9 | 69% / 78% |
 | **Team** | $149 / month | 3 sites; 400 credits; all personas including premium; method comparison; PDF and email reports; 3 seats | $48 / $34 | 68% / 77% |
 | **Pro** | $399 / month | 10 sites; 1,200 credits; deep runs; **customisation** (studio: custom personas, tasks and sites); API and CI hook | $145 / $103 | 64% / 74% |
-| **Institution** | yearly licence (price to set) | Research labs and courses: pooled credits, labelling desk, exportable data for papers, many seats | depends on the pool | |
+| **Institution** | from $1,200 a year per lab or course | Research labs and courses: pooled credits, labelling desk, exportable data for papers, many seats | depends on the pool | |
 | **Add-ons** | extra credits at about $0.35 each (packs of 100) | Top-ups for any paid plan | $0.12 / $0.09 | 66% / 75% |
 
 Margins exclude the server, payment fees and support. A healthy software business aims for about 70% after those, which is why the suggested prices sit a little above the cost floor.
@@ -118,9 +118,10 @@ Margins exclude the server, payment fees and support. A healthy software busines
 
 **Payments:** sandbox only (project rule). The existing Braintree sandbox could take plan subscriptions and credit top-ups, with a credit ledger deducting per run. That is a build task, not part of this document.
 
-## 8. Decisions for the team
+## 8. Decisions (agreed 3 December 2026)
 
-1. Which option to quote in the pitch as the main cost line (recommended: option 2 now, option 3c as the cost-down path).
-2. Plan names, prices and credit sizes (table above is a starting point).
-3. Whether premium personas are gated by plan, by credits, or both (recommended: both).
-4. Whether to spend about $2 measuring Claude Haiku 5.5 on 20 standard runs before the pitch claims option 3c's number, or to leave it marked as an estimate.
+1. The pitch quotes **option 2 (Gemini + Groq)** as the main cost line, since it is built and measured, and **option 3c (Claude Haiku first)** as the cost-down path.
+2. Plans and credits as in Section 7: Free, Starter $39, Team $149, Pro $399 a month; institutional licence from $1,200 a year.
+3. Premium personas are gated **both** by plan (Team and up) and by credits (+1 per run).
+4. **No spend:** Claude Haiku 5.5 is not measured. Option 3c's numbers stay marked as an estimate.
+5. Funding ask in the pitch: **US$25,000 for 12 months**, split 30% pilot model and server costs (10 pilot labs and teams at about 400 standard runs a month each is about $5,300 in model use, plus a larger server), 45% own-site testing and PDF reports, 25% studies with real users. This is a planning figure, not a quote.
