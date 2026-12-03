@@ -3,7 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+    # Docs-only changes skip CI (and so the deploy that follows it): Actions minutes are limited.
+    paths-ignore: ["docs/**", "**/*.md", "data/**", "submission/**"]
   pull_request:
+    paths-ignore: ["docs/**", "**/*.md", "data/**", "submission/**"]
 
 jobs:
   backend:
