@@ -18,9 +18,4 @@ def get_observability(
 ) -> observability.Observability:
     """Calls, invalid outputs, latency, tokens and cost per model and prompt version, the
     runs that failed, and the most recent failures, over the last `hours`."""
-    return observability.summary(
-        store,
-        hours,
-        price_in_per_mtok=settings.price_in_per_mtok,
-        price_out_per_mtok=settings.price_out_per_mtok,
-    )
+    return observability.summary(store, hours, price_of=settings.price_of)

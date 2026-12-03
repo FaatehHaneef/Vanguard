@@ -59,7 +59,20 @@ def test_observability_prices_tokens_when_no_cost_was_recorded(client):
             ]
 
     free = observability.summary(WithTokens(), 1).usage[0]
-    paid = observability.summary(WithTokens(), 1, price_in_per_mtok=0.30, price_out_per_mtok=2.50)
+    paid = observability.summary(WithTokens(), 1, price_of=lambda model: (0.30, 2.50))
     calls = free.agent_calls
     assert free.cost_usd == 0
     assert paid.usage[0].cost_usd == pytest.approx(calls * (1000 * 0.30 + 10 * 2.50) / 1e6)
+
+
+def test_each_model_has_its_own_price():
+    from vanguard.settings import Settings
+
+    settings = Settings(
+        price_in_per_mtok=0.30,
+        price_out_per_mtok=2.50,
+        model_prices={"openai/gpt-oss-120b": (0.33, 0.71)},
+    )
+    assert settings.price_of("openai/gpt-oss-120b") == (0.33, 0.71)
+    assert settings.price_of("gemini-3.5-flash-lite") == (0.30, 2.50)
+    assert settings.price_of(None) == (0.30, 2.50)

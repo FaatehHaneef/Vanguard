@@ -34,8 +34,7 @@ def score(
         summary,
         steps,
         leakage,
-        price_in_per_mtok=settings.price_in_per_mtok,
-        price_out_per_mtok=settings.price_out_per_mtok,
+        price_of=settings.price_of,
     )
     return leakage, metrics
 

@@ -7,12 +7,13 @@ runs, for a time window. Nothing is sampled or estimated.
 """
 
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel, Field
 
 from vanguard.contracts import RunOutcome
-from vanguard.metrics import percentile
+from vanguard.metrics import percentile, step_cost
 from vanguard.store import RunStore
 
 
@@ -45,6 +46,10 @@ class Observability(BaseModel):
     recent_failures: list[FailedRun]
 
 
+def _free(_model: str | None) -> tuple[float, float]:
+    return 0.0, 0.0
+
+
 def _aware(moment: datetime) -> datetime:
     return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
 
@@ -54,11 +59,10 @@ def summary(
     hours: float = 24,
     now: datetime | None = None,
     *,
-    price_in_per_mtok: float = 0.0,
-    price_out_per_mtok: float = 0.0,
+    price_of: Callable[[str | None], tuple[float, float]] | None = None,
 ) -> Observability:
     """Cost per call is the step's recorded cost or, when none was recorded, its tokens at
-    the configured price (as in run metrics); 0 means free tier."""
+    its model's price (Settings.price_of, as in run metrics); no prices means free tier."""
     since = (now or datetime.now(UTC)) - timedelta(hours=hours)
     groups: dict[tuple[str, str], dict] = defaultdict(
         lambda: {
@@ -97,14 +101,7 @@ def summary(
                 group["invalid"] += step.proposed is None
                 group["in"] += step.input_tokens
                 group["out"] += step.output_tokens
-                group["cost"] += (
-                    step.cost_usd
-                    or (
-                        step.input_tokens * price_in_per_mtok
-                        + step.output_tokens * price_out_per_mtok
-                    )
-                    / 1_000_000
-                )
+                group["cost"] += step_cost(step, *(price_of or _free)(step.model))
             if step.verifier is not None:
                 group["verifier"] += 1
     usage = [
