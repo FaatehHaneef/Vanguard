@@ -73,7 +73,7 @@ These are the requirements R1 to R8 from the proposal, Section 13.
 
 | Quality | Target | Measured |
 |---|---|---|
-| Functional tests | All automated tests pass on every push (CI) | **[FINAL: passed / total, from `docs/results/functional-tests.md`]** |
+| Functional tests | All automated tests pass on every push (CI) | 374 / 374 pass, 0 skipped, on 2026-12-03 (`docs/results/functional-tests.md`); CI runs them on every push |
 | Labelling agreement | Kappa between the two labellers ≥ 0.6; at least 100 labelled steps per evaluated persona | kappa met (0.98 over 120 steps); step count not met: Cog 50, Knock 44, Echo 17 agreed steps judged by people (`docs/results/labels.md`) |
 | Cost per run | Under $0.05 for a 20-step task at the paid Gemini Flash price | About $0.03 measured in A3 (proposal, Section 10); deployed **[FINAL]** |
 | Latency | Step time p50 and p95 reported per model | **[FINAL: deployed p50 / p95]** |
