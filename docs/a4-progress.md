@@ -24,11 +24,17 @@ Updated after every step. A new session starts here, then reads `docs/tasks-A4.m
 - Explanations: correctness template 3.00, unchecked 1.50, checked 1.57; kappa 0.69 correct, 0.81 clear, about 0 complete (nearly all 3s). Automatic checks flagged 0 of 60.
 - R1: 0 executed violations in all 26 gated runs of limited personas (plus Hadi's 6 injection runs).
 
+## Deployment (CP-DEP, 2026-12-03)
+- Live at **https://74.241.248.161.sslip.io** (API at `/api`, docs at `/api/docs`, observability at `/observability`).
+- Azure VM `vanguard`, resource group `Vanguard`, Sweden Central, Standard_B2s_v2 (2 vCPU, 8 GB), Ubuntu 24.04, about US$2 a day. East US and UAE North allow no B-series size on this student subscription.
+- Auto-deploy on: repository secrets `DEPLOY_HOST` and `DEPLOY_SSH_KEY` (a separate `github-actions-deploy` key in the server's `authorized_keys`).
+- First deployed trial: keyboard-only, Tallowmere buy-one, gate, Gemini Flash-Lite. Live view worked; gate refused 1 click; step limit reached on the product page; 15 calls, p50 3.8 s, p95 5.6 s.
+
 ## In progress
-- Nothing running.
+- The deployed instance is collecting latency, cost and failure-rate numbers in `/observability`.
 
 ## Next, in order
-1. Create the Azure VM (Faateh has Contributor on Ibrahim's subscription; settings in `deploy/README.md`), deploy, then CP-DEP.
+1. Ibrahim: the user guide's server section (8.3) from the deployment notes above and `deploy/README.md`.
 2. Phase 4: deployed latency p50/p95, cost per run and failure rate (`/observability`) into the paper, evaluation report and PRD; refresh `docs/results/functional-tests.md`; demo rehearsal with two failure cases; submit.
 
 ## Waiting on teammates

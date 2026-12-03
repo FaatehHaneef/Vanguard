@@ -7,6 +7,12 @@ Vanguard runs on one Ubuntu server with Docker Compose: the database, the API wi
 - Inbound ports 22 (SSH), 80 and 443 only.
 - SSH login as user `vanguard` with a key, never a password.
 
+The live server is Standard_B2s_v2 (2 vCPUs, 8 GB) in Sweden Central: Azure for Students blocks some regions and sizes per subscription. To list the B2 sizes and regions open to yours, run in Azure Cloud Shell:
+```bash
+az vm list-skus --size Standard_B2 --resource-type virtualMachines --query "[?length(restrictions)==\`0\`].{size:name, region:locations[0]}" -o table
+```
+Use an x64 size (no `p` in the name) and at least 4 GB.
+
 ## 2. First-time setup (on the server)
 ```bash
 ssh -i ~/.ssh/vanguard_azure vanguard@<server-ip>
@@ -41,7 +47,7 @@ The product is at `https://<server-ip>.sslip.io`, and the API at `https://<serve
 **Updating:** pull and rebuild with the first command. The GitHub Actions workflow **Deploy** does this automatically after CI passes on `main`, or on demand from the Actions tab. It needs two repository secrets: `DEPLOY_HOST` (the server's IP) and `DEPLOY_SSH_KEY` (the private key). Without them it skips.
 
 ## 4. Checks after a deployment
-- `https://<host>/api/health` returns `{"status": "ok", ...}`.
+- `https://<host>/api/health` returns `{"status": "ok", ...}`. On the very first request after Caddy starts, the HTTPS handshake can fail while the certificate is issued; retry after a few seconds.
 - The lobby loads; one short trial runs and its run page shows the live view.
 - `https://<host>/observability` lists the trial's model calls.
 
@@ -52,4 +58,4 @@ docker compose exec -T db pg_dump -U vanguard vanguard > ~/backup-$(date +%F).sq
 ```
 
 ## 6. Cost
-On Azure for Students the B2s server uses about US$1 a day from the $100 credit. Stop it from the Azure portal when the evaluation period ends.
+On Azure for Students the B2s_v2 server uses about US$2 a day (US$0.0864 an hour) from the $100 credit; a stopped (deallocated) server costs only its disk. Stop it from the Azure portal when the evaluation period ends.
