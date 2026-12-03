@@ -9,7 +9,7 @@ Vanguard is early, cheap pre-testing. It does not replace testing with disabled 
 AI-4009 Generative AI term project, FAST-NUCES Islamabad. Track: Pure Product.
 
 ## Status
-Working end to end, locally and with Docker:
+Working end to end: deployed publicly, and locally with Docker:
 - **Simulated users:** five personas built from limits L1 to L4 (Knock keyboard-only, Echo screen reader, Iris magnifier, Wren first-time visitor, Cog the unrestricted control), driven by Gemini or any OpenAI-compatible model (Groq), with up to four gated actions per model call.
 - **Enforcement methods:** prompt-only, the code-enforced action gate, bounded perception and an LLM verifier, compared on the same tasks.
 - **Audit:**
@@ -30,7 +30,7 @@ Working end to end, locally and with Docker:
 - **Test sites:** eight sites in different frameworks and domains, each with planted barriers and honeytokens, checked by `python -m vanguard.cli check-site`.
 - **Evaluation:** four-method and twin runs, a task suite by scenario, realism against real users (A11y-CUA), diversity, labelled test sets with Cohen's kappa, robustness and prompt-injection tests, and human ratings of explanations. Results are in `docs/results/`.
 
-**Deployment:** [public link to be added]. **Documentation:**
+**Deployment:** <https://74.241.248.161.sslip.io> (API docs at `/api/docs`, model calls at `/observability`). It updates itself from `main` after CI passes; the runbook is `deploy/README.md`. **Documentation:**
 - architecture: `docs/architecture.md`;
 - AI cards: `docs/ai-cards.md`;
 - the demonstration paper: `docs/paper/`;
