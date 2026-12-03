@@ -111,13 +111,18 @@ def main() -> None:
     print("| Option | " + " | ".join(cols) + " |")
     print("|---|" + "---:|" * len(cols))
     for label, option in OPTIONS.items():
-        cells = [run_cost(option, n) for n in names] + [run_cost(option, n, True) for n in names[1:]]
+        cells = [run_cost(option, n) for n in names] + [
+            run_cost(option, n, True) for n in names[1:]
+        ]
         print(f"| {label} | " + " | ".join(f"${c:.4f}" for c in cells) + " |")
     print()
     for n, p in PROFILES.items():
         tin = sum(c * i for c, i, _ in p.values())
         tout = sum(c * o for c, _, o in p.values())
-        print(f"{n}: {sum(c for c, _, _ in p.values())} calls, {tin:,} input and {tout:,} output tokens (Gemini output scale)")
+        print(
+            f"{n}: {sum(c for c, _, _ in p.values())} calls, "
+            f"{tin:,} input and {tout:,} output tokens (Gemini output scale)"
+        )
 
 
 if __name__ == "__main__":
