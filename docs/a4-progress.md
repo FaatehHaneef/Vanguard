@@ -24,13 +24,31 @@ Updated after every step. A new session starts here, then reads `docs/tasks-A4.m
 - Explanations: correctness template 3.00, unchecked 1.50, checked 1.57; kappa 0.69 correct, 0.81 clear, about 0 complete (nearly all 3s). Automatic checks flagged 0 of 60.
 - R1: 0 executed violations in all 26 gated runs of limited personas (plus Hadi's 6 injection runs).
 
-## In progress
-- Nothing running.
+## Deployment (CP-DEP, 2026-12-03)
+- Live at **https://74.241.248.161.sslip.io** (API at `/api`, docs at `/api/docs`, observability at `/observability`).
+- Azure VM `vanguard`, resource group `Vanguard`, Sweden Central, Standard_B2s_v2 (2 vCPU, 8 GB), Ubuntu 24.04, about US$2 a day. East US and UAE North allow no B-series size on this student subscription.
+- Auto-deploy on: repository secrets `DEPLOY_HOST` and `DEPLOY_SSH_KEY` (a separate `github-actions-deploy` key in the server's `authorized_keys`).
+- First deployed trial: keyboard-only, Tallowmere buy-one, gate, Gemini Flash-Lite. Live view worked; gate refused 1 click; step limit reached on the product page; 15 calls, p50 3.8 s, p95 5.6 s.
 
-## Next, in order
-1. Create the Azure VM (Faateh has Contributor on Ibrahim's subscription; settings in `deploy/README.md`), deploy, then CP-DEP.
-2. Phase 4: deployed latency p50/p95, cost per run and failure rate (`/observability`) into the paper, evaluation report and PRD; refresh `docs/results/functional-tests.md`; demo rehearsal with two failure cases; submit.
+## Checkpoint, 4 December 2026 (night): resume here
+**All deployed runs are done and every number is filled.** PR #26 (`docs`) holds the work; after it merges, `main` has everything and the server redeploys itself.
 
-## Waiting on teammates
-- Hadi: done (PRs 16 and 20). His A4 row in `AI_USE.md` still says the AI draft labels are to be replaced; ask him to update it.
-- Ibrahim: done (PRs 17 and 18); the user guide's server section waits for CP-DEP.
+**GitHub Actions minutes are almost used up.** CI skips docs-only changes (`.github/workflows/ci.yml`, `paths-ignore`). Push rarely; never push just to test.
+
+### Done
+- **CP-DEP:** live at https://74.241.248.161.sslip.io (section above); user guide server section, deploy notes, product README.
+- **Deployed batches complete** (`docs/results/deployed.md`): 6 batches, 77 runs, 48 finished (Gemini Flash-Lite 32, gpt-oss-120b 16). Prompt-only Knock used the mouse in 5 of 8 Gemini runs; gated Knock in 0 of 12. Latency per model call: Gemini p50 2.7 s, p95 9.3 s; Groq 10.6 s, 22.0 s. Cost per run at list price: $0.0062 (Gemini), $0.0098 (Groq). 0 runs failed because of Vanguard; 29 of 77 lost to free-tier rate limits.
+- **Filled:** paper (deployed paragraph), pitch slide 6, PRD quality targets, evaluation report summary and performance table, README results and observability screenshot. `git grep "\[FINAL\|TBD{"` finds only task files.
+- **Functional tests:** 376 of 376 (cost fixes merged: per-model prices, `VANGUARD_MODEL_PRICES`; the server's `.env` sets the Groq price).
+- **Pricing:** `docs/product/pricing.md`, `backend/scripts/cost_model.py`; plans and the US$25,000 ask are in the pitch.
+- **Scripts:** `backend/scripts/deployed_stats.py` (now measures latency over every model call of the deployed batches), `resume_deployed_batches.py`, `check_keys.py`.
+
+### Next
+1. Compile the paper on Overleaf; add the PDF to `docs/paper/`.
+2. Team: manual runs of all five characters on the live site; plan and rehearse the demo with two failure cases.
+3. Submission: instructor access to the repository, self-evaluation form, upload what the brief asks.
+4. Optional: a run on an external site we did not build (W3C's BAD demo site), if model calls allow.
+5. Stop the Azure VM after the evaluation period (about US$2 a day).
+
+### Waiting on teammates
+- Nothing.

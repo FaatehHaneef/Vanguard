@@ -7,7 +7,7 @@
 | Source of the requirements | `docs/proposal/A3-proposal.md`, Sections 3, 11 and 13 |
 | Related documents | API guide `docs/product/api.md`, user guide `docs/product/user-guide.md`, architecture `docs/architecture.md`, AI cards `docs/ai-cards.md`, leakage specification `docs/leakage-spec.md` |
 
-Placeholders written **[FINAL: ...]** are numbers that are regenerated from the merged data in Phase 3.
+Every measured value is copied from a results file in `docs/results/`, named in the row.
 
 ## 1. Purpose
 
@@ -73,11 +73,11 @@ These are the requirements R1 to R8 from the proposal, Section 13.
 
 | Quality | Target | Measured |
 |---|---|---|
-| Functional tests | All automated tests pass on every push (CI) | **[FINAL: passed / total, from `docs/results/functional-tests.md`]** |
+| Functional tests | All automated tests pass on every push (CI) | 376 / 376 pass, 0 skipped, on 2026-12-04 (`docs/results/functional-tests.md`); CI runs them on every push |
 | Labelling agreement | Kappa between the two labellers ≥ 0.6; at least 100 labelled steps per evaluated persona | kappa met (0.98 over 120 steps); step count not met: Cog 50, Knock 44, Echo 17 agreed steps judged by people (`docs/results/labels.md`) |
-| Cost per run | Under $0.05 for a 20-step task at the paid Gemini Flash price | About $0.03 measured in A3 (proposal, Section 10); deployed **[FINAL]** |
-| Latency | Step time p50 and p95 reported per model | **[FINAL: deployed p50 / p95]** |
-| Availability | The deployed instance answers `/api/health` during the evaluation period | **[FINAL: after CP-DEP]** |
+| Cost per run | Under $0.05 for a 20-step task at the paid Gemini Flash price | About $0.03 estimated in A3 (proposal, Section 10); **deployed: $0.006 per run on Gemini Flash-Lite and $0.010 on gpt-oss-120b at list price, highest single run $0.015** (`docs/results/deployed.md`). Met |
+| Latency | Step time p50 and p95 reported per model | **Deployed, per model call: 2.7 s / 9.3 s (Gemini Flash-Lite), 10.6 s / 22.0 s (gpt-oss-120b on Groq)** (`docs/results/deployed.md`). Met |
+| Availability | The deployed instance answers `/api/health` during the evaluation period | Live at <https://74.241.248.161.sslip.io> since 3 December 2026; `/api/health` answered at every check. No external uptime monitor, so no percentage. 0 of 77 deployed runs failed because of Vanguard; 29 were lost to the free-tier providers' rate limits (`docs/results/deployed.md`). Met so far |
 
 ## 4. Out of scope
 

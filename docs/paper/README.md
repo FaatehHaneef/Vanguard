@@ -4,4 +4,4 @@
 
 **Compile:** upload this folder to Overleaf (New project → Upload project). Overleaf has `IEEEtran` built in. Or, with TeX Live installed locally, run `pdflatex vanguard-demo` twice.
 
-Numbers shown in red, `\TBD{...}`, are filled in from the regenerated results before submission. Search for `\TBD` to find them all.
+All numbers are filled in from the final results; the `\TBD{...}` macro (shown in red) is kept for future drafts but no longer used.

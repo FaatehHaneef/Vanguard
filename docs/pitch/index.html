@@ -86,7 +86,7 @@
 </style>
 </head>
 <body>
-<!-- Placeholders marked [FINAL: ...] are filled from the merged results in Phase 3.
+<!-- All figures are filled from the final results (deployed figures: docs/results/deployed.md).
      Facts come from docs/proposal/A3-proposal.md, Sections 2, 10 and 12, and docs/results/. -->
 
 <!-- 1 Problem -->
@@ -144,11 +144,11 @@
     <h2>Pick characters, watch them shop, <em>see what broke</em></h2>
     <div class="grid2" style="margin-top:6px">
       <div class="browser"><div class="bar"><i></i><i></i><i></i><span>Lobby</span></div>
-        <img src="../slides/assets/app-lobby.png" alt="The Vanguard lobby with the five characters"></div>
+        <img src="../images/readme/lobby.png" alt="The deployed Vanguard lobby with the characters"></div>
       <div class="browser"><div class="bar"><i></i><i></i><i></i><span>Live run: a click refused</span></div>
         <img src="../slides/assets/live-knock-refused.png" alt="A live run where the gate refuses Knock's click"></div>
     </div>
-    <p class="small" style="margin-top:16px">Live view, step-by-step replay, findings, comparison of batches, configuration studio, labelling desk. [FINAL: screenshot of the deployed product and its public link]</p>
+    <p class="small" style="margin-top:16px">Live view, step-by-step replay, findings, comparison of batches, configuration studio, labelling desk. Live at <span class="amber">74.241.248.161.sslip.io</span> (the lobby above is the deployed site).</p>
   </div>
   <div class="foot"><span>Vanguard · investor pitch</span><span>3</span></div>
 </section>
@@ -168,7 +168,7 @@
         <p style="font-size:18px">Teaching agents and accessibility need safe test sites with known, documented barriers.</p></div>
     </div>
     <div class="panel" style="margin-top:24px"><p style="font-size:19px">Beachhead: university HCI labs and courses in Pakistan, through NIC Islamabad and our own faculty, then small product teams.</p>
-      <p class="small">[FINAL: market size, with source]</p></div>
+      <p class="small">Accessibility testing tools are a market of about US$0.64 billion in 2026, growing about 5% a year to US$0.83 billion by 2031 (Mordor Intelligence); digital accessibility software as a whole is about US$0.93 billion in 2026, growing about 9% a year (Fortune Business Insights). No product in it audits simulated users.</p></div>
   </div>
   <div class="foot"><span>Vanguard · investor pitch</span><span>4</span></div>
 </section>
@@ -184,10 +184,10 @@
         <p style="font-size:19px;margin-top:10px">Runs on the eight public test sites. Learn the product, compare methods.</p></div>
       <div class="panel lit"><span class="tag ai">Paid plans</span>
         <p style="font-size:19px;margin-top:10px">Priced by monthly run volume, for testing your own sites.</p>
-        <p class="small">[FINAL: price per plan]</p></div>
+        <p class="small">Starter $39, Team $149, Pro $399 a month, with run credits (a deep run or a premium character costs more credits). Custom characters, tasks and sites on Pro.</p></div>
       <div class="panel"><span class="tag code">Licence</span>
         <p style="font-size:19px;margin-top:10px">Institutional licence for research groups and courses.</p>
-        <p class="small">[FINAL: price]</p></div>
+        <p class="small">From $1,200 a year per lab or course, with pooled credits.</p></div>
     </div>
     <p style="margin-top:26px;font-size:19px">Local models remove the model cost for teams with their own hardware, so the paid plans stay cheap to serve.</p>
   </div>
@@ -201,14 +201,14 @@
     <p class="kicker">Running costs</p>
     <h2>A run costs <em>under one cent</em></h2>
     <div class="grid3" style="margin-top:10px">
-      <div class="panel lit"><span class="big amber" style="font-size:54px">$0.008</span>
-        <p style="font-size:17px;margin-top:8px">per run, measured on 24 A3 task-suite runs at the paid Gemini Flash price (about $0.0016 per step).</p></div>
+      <div class="panel lit"><span class="big amber" style="font-size:54px">$0.006</span>
+        <p style="font-size:17px;margin-top:8px">per run on the deployed server, measured on 32 Gemini Flash-Lite runs at list price (the most expensive run: $0.014).</p></div>
       <div class="panel"><span class="big amber" style="font-size:54px">~$60</span>
         <p style="font-size:17px;margin-top:8px">model use for a pilot of 2,000 runs a month of about 20 steps (about $120 after the January 2027 price change).</p></div>
       <div class="panel"><span class="big amber" style="font-size:54px">$20–40</span>
         <p style="font-size:17px;margin-top:8px">a month for one server (4 GB RAM) running the whole stack with Docker.</p></div>
     </div>
-    <p class="small" style="margin-top:22px">Deployed figures: [FINAL: cost per run and step latency p50 / p95 on the deployed server]. Sources: docs/results/a3-results.md; proposal Section 10; Gemini price list read 2026-11-22.</p>
+    <p class="small" style="margin-top:22px">Deployed: 2.7 s median and 9.3 s 95th-percentile time per model call (Gemini); 0 of 77 runs failed because of Vanguard; our 8 GB demo server costs about $2 a day. Sources: docs/results/deployed.md; docs/product/pricing.md; proposal Section 10; price lists read 2026-12-03.</p>
   </div>
   <div class="foot"><span>Vanguard · investor pitch</span><span>6</span></div>
 </section>
@@ -257,13 +257,13 @@
   <div class="hills"></div>
   <div class="content">
     <p class="kicker">The ask</p>
-    <h2>[FINAL: amount] <em>for 12 months</em></h2>
+    <h2>US$25,000 <em>for 12 months</em></h2>
     <div class="grid2" style="margin-top:8px">
       <div class="panel lit">
         <p class="px amber" style="font-size:22px">Use of funds</p>
-        <p style="font-size:19px">• Model and server costs for pilots with labs and teams [FINAL: %]</p>
-        <p style="font-size:19px">• Own-site testing with owner verification, and PDF reports [FINAL: %]</p>
-        <p style="font-size:19px">• Studies with real users to validate the personas [FINAL: %]</p>
+        <p style="font-size:19px">• Model and server costs for pilots with labs and teams (30%)</p>
+        <p style="font-size:19px">• Own-site testing with owner verification, and PDF reports (45%)</p>
+        <p style="font-size:19px">• Studies with real users to validate the personas (25%)</p>
       </div>
       <div class="panel">
         <p class="px amber" style="font-size:22px">Where we will apply</p>
@@ -272,7 +272,7 @@
         <p class="small">Eligibility and amounts to be re-checked on the official pages before applying.</p>
       </div>
     </div>
-    <p style="margin-top:22px;font-size:19px">Milestone: [FINAL: number] pilot users and a validated checker (kappa ≥ 0.6 against people) within 12 months.</p>
+    <p style="margin-top:22px;font-size:19px">Milestone: 10 pilot labs and teams and a validated checker (kappa ≥ 0.6 against people) within 12 months.</p>
   </div>
   <div class="foot"><span>Vanguard · investor pitch</span><span>9</span></div>
 </section>
@@ -291,11 +291,11 @@
         <td>Small product and UX teams; HCI and accessibility researchers; courses</td></tr>
       <tr><th>Key metrics</th><th>Channels</th><th>Cost structure</th><th>Revenue</th><th>Changed since A3</th></tr>
       <tr style="vertical-align:top">
-        <td>Runs per month; share of runs where a leak was found; checker agreement with people [FINAL: kappa]</td>
+        <td>Runs per month; share of runs where a leak was found; checker agreement with people (labellers' kappa 0.98; checker precision 1.00, recall 0.97)</td>
         <td>Accessibility and HCI communities, university labs and courses, demo tracks (ACL / EMNLP demos)</td>
         <td>Model tokens (about $0.008 per run); one server ($20–40 a month); test-site upkeep</td>
-        <td>Freemium by run volume; institutional licence</td>
-        <td>Public deployment [FINAL: link]; open models via Groq and local models; larger human-labelled sets; robustness and injection tests</td></tr>
+        <td>Free plan on the test sites; Starter, Team and Pro plans with run credits; institutional licence</td>
+        <td>Public deployment (74.241.248.161.sslip.io); plans with run credits; open models via Groq and local models; larger human-labelled sets; robustness and injection tests</td></tr>
     </table>
   </div>
   <div class="foot"><span>Vanguard · investor pitch</span><span>10</span></div>

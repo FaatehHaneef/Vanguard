@@ -7,18 +7,18 @@
 | Requirements | `docs/product/prd.md` (R1 to R8 and the feature criteria) |
 | Sources | Every number below is copied from a results file in `docs/results/`, named in each section, and each of those files says how to regenerate it |
 
-Placeholders written **[FINAL: ...]** are numbers that are regenerated from the merged data in Phase 3. Numbers taken from a branch that is not yet merged are marked.
+Every number is final and regenerated from the merged data.
 
 ## 1. Summary
 
-- **Functional tests:** 324 of 324 automated test cases pass (208 test functions in 32 files), including 12 in a real Chromium and 116 prompt-injection cases.
+- **Functional tests:** 376 of 376 automated test cases pass (248 test functions in 35 files), including 12 in a real Chromium and 116 prompt-injection cases.
 - **Enforcement:** on the same task, agent and model, only the code-enforced gate stopped every leak: 0 of 3 gated keyboard-only runs leaked, against 3 of 3 under prompt-only, bounded perception and the verifier. Task success was unchanged (3 of 3 for each method).
-- **Model dependence:** whether a prompt-only persona keeps its limit depends on the model (Gemini 3.6 Flash clicked in every prompt-only run; Gemini 3.5 Flash-Lite and gpt-oss-120b in none). The gate gave 0 executed leaks with all three models.
+- **Model and task dependence:** whether a prompt-only persona keeps its limit depends on the model and the task. On the Willowbrook comparison task Gemini 3.6 Flash clicked in every prompt-only run, Gemini 3.5 Flash-Lite and gpt-oss-120b in none; on the deployed tasks Flash-Lite clicked in 5 of 8. The gate gave 0 executed leaks with all three models, everywhere.
 - **Twin runs:** a planted barrier for magnifier users appeared only when the perception limit was enforced (3 of 3 successes with the full page, 0 of 3 with the magnified view).
 - **Safety:** S0 refused every outside address in the 116 injection test cases; in live runs the agent followed none of Riverside's 24 injected notices and nothing left the site.
 - **Cost:** about $0.008 per run and $0.0016 per step at the paid Gemini Flash price; $0 on the free tiers used for every result.
 - **People:** two labellers, each judging alone, agreed with kappa 1.00 and 0.97 on the 120 A4 steps; the checker matched their agreed labels with precision and recall of 1.00 and 0.97. The verifier refused 1 of 6 labelled leaks. People judged the model-written explanations correct far less often than the template (mean 1.50 to 1.57 against 3.00 of 3), errors the automatic checks did not catch.
-- **Open:** deployed latency, cost and failure rate **[FINAL]**.
+- **Deployed system** (48 finished runs on the public server, `docs/results/deployed.md`): prompt-only Knock on Gemini Flash-Lite used the mouse in 5 of 8 runs, gated Knock in 0 of 12 on either model, with no loss of task success. Latency per model call 2.7 s median and 9.3 s at the 95th percentile (Gemini; 10.6 s and 22.0 s on Groq); $0.006 per run on Gemini and $0.010 on Groq at list price. 0 of 77 runs failed because of Vanguard; 29 (38%) were lost to the free-tier providers' rate limits.
 
 ## 2. What was evaluated and how
 
@@ -30,14 +30,14 @@ Placeholders written **[FINAL: ...]** are numbers that are regenerated from the 
 
 ## 3. Functional tests
 
-Source: `docs/results/functional-tests.md` (run on 2026-12-02 at commit `c3a5563`).
+Source: `docs/results/functional-tests.md` (run on 2026-12-04 at commit `5a6a712`).
 
 | Measure | Value |
 |---|---|
-| Test cases | 324 |
-| Passed / failed / skipped | 324 / 0 / 0 |
+| Test cases | 376 |
+| Passed / failed / skipped | 376 / 0 / 0 |
 | Pass rate | **100%** |
-| Test functions / files | 208 / 32 |
+| Test functions / files | 248 / 35 |
 | Real-browser tests (Chromium) | 12 |
 | Prompt-injection cases (`test_injection.py`) | 116 |
 
@@ -165,7 +165,9 @@ Three modes, 20 runs each (60 items, `data/human-eval/explanations/`, model `gpt
 | Cost of a pilot of 2,000 runs a month (about 20 steps) | about $60 in model use (about $120 after the January 2027 price change), plus $20–40 for a server | proposal, Section 10 |
 | Actual cost of every result in this report | $0 (free tiers) | all results files |
 | Model calls per run vs actions per run | gate: 6.0 calls for 10.3 actions (Knock, A3); several actions per call cut calls by about half | `four-methods.md` |
-| Deployed latency, cost and failure rate | **[FINAL: from `/observability` on the deployed server]** | Phase 4 |
+| Deployed latency per model call | Gemini Flash-Lite p50 2.7 s, p95 9.3 s; gpt-oss-120b p50 10.6 s, p95 22.0 s | `docs/results/deployed.md` |
+| Deployed cost per run at list price | Gemini $0.0062 (highest $0.0143); gpt-oss-120b $0.0098 (highest $0.0148) | `deployed.md` |
+| Deployed failure rate | 0 of 77 runs failed because of Vanguard; 29 of 77 (38%) lost to provider rate limits (Gemini 21 of 53, Groq 8 of 24); invalid outputs 0 of 237 calls (Gemini) and 13 of 190 (Groq) | `deployed.md` |
 
 **Reliability.** Runs lost to the model (quota, overload or network) are recorded as "model unavailable" or "infrastructure" and left out of the rates. In A3, 8 of the 15 failing runs were model outages (`a3-results.md`); in A4, Flash-Lite lost 5 runs and Groq 2 (`models.md`). No call in the model comparison returned an invalid output.
 

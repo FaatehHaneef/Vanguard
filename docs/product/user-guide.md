@@ -192,8 +192,10 @@ python -m vanguard.cli show <run id>               # one run, step by step
 Always check `usage` first and pass `--max-calls` on a free-tier key.
 
 ### 8.3 Deploying to a server
-⛔ **[CP-DEP: to be completed from Faateh's deployment notes when the public link is available.]** The deployment files are in `deploy/` (`compose.prod.yml`, `Caddyfile`) and the server steps are in `deploy/README.md`. In outline:
-1. Use one Ubuntu server with Docker and at least 4 GB of RAM. Open only ports 22, 80 and 443.
+**Public address: <https://74.241.248.161.sslip.io>** (API under `/api`, interactive API docs at `/api/docs`, model-call monitoring at `/observability`). It runs on one Azure virtual machine (Standard_B2s_v2: 2 vCPUs, 8 GB RAM, Ubuntu 24.04, Sweden Central). The address is a free `sslip.io` name that always points at the server's IP, so HTTPS works without buying a domain.
+
+The deployment files are in `deploy/` (`compose.prod.yml`, `Caddyfile`) and the server steps are in `deploy/README.md`. In outline:
+1. Use one Ubuntu server with Docker and at least 4 GB of RAM. Open only ports 22, 80 and 443. On Azure for Students, some regions and sizes are blocked per subscription; `deploy/README.md` gives a Cloud Shell command that lists the ones open to you.
 2. Clone the repository and copy `.env` to the server over SSH, with `VANGUARD_HOST` set to the server's name.
 3. Start or update with `docker compose -f docker-compose.yml -f deploy/compose.prod.yml up -d --build`. Caddy serves the web app over HTTPS and the API under `/api`.
 4. After each deployment, check that:
@@ -202,7 +204,11 @@ Always check `usage` first and pass `--max-calls` on a free-tier key.
    - `/observability` lists its model calls.
 5. Back up the database before each update with `pg_dump`.
 
-**[CP-DEP: public address, how updates are deployed, and who to contact.]**
+**How updates are deployed.** Every push to `main` runs CI. When CI passes, the **Deploy** workflow connects to the server over SSH, pulls `main` and rebuilds the containers, so the public site follows `main` within a few minutes. It can also be started by hand from GitHub (Actions, Deploy, Run workflow). It uses two repository secrets: `DEPLOY_HOST` (the server's IP) and `DEPLOY_SSH_KEY` (a key used only for deployment). Secrets such as the model keys live only in the server's `.env`, never in the repository.
+
+**Cost.** The server costs about US$2 a day from the Azure for Students credit. Stopping it from the Azure portal stops the charge except for the disk; starting it again brings the site back with its data.
+
+**Contact.** Faateh Haneef runs the deployment; open an issue on the repository for problems with the public site.
 
 ### 8.4 Troubleshooting
 
