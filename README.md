@@ -80,6 +80,9 @@ The gate, the checker, the metrics and the attribution are plain Python, not an 
 <td width="50%"><img src="docs/images/readme/run.png" alt="Run page replaying a refused click"><br><b>Replay.</b> Every step: what the model proposed, the gate's verdict, what happened in the page, and the checker's finding.</td>
 <td width="50%"><img src="docs/images/readme/trial.png" alt="Trial results head to head"><br><b>Head to head.</b> Task success, limits broken and refusals for each method.</td>
 </tr>
+<tr>
+<td colspan="2"><img src="docs/images/readme/observability.png" alt="Observability page with model calls, latency, tokens and cost per model"><br><b>Observability.</b> Every model call on the live server: model and prompt version, latency, tokens, cost and failed runs.</td>
+</tr>
 </table>
 
 The web app also has a live view of the test browser, a comparison report across batches and site versions, the configuration studio, a blind labelling desk, and an **observability** page that shows every model call with its model and prompt version, latency, tokens, cost and errors.
@@ -111,7 +114,8 @@ All sites are fictional and payments run in the Braintree sandbox only, so no re
 | Is an LLM verifier enough? | No: precision 100%, but recall 17% (it refused 1 of 6 leaks) | [verifier](docs/results/verifier.md) |
 | Prompt injection? | 0 of 24 injected notices followed; the S0 origin rule held in all 116 injection test cases | [robustness](docs/results/robustness.md) |
 | Can the model write the explanations? | People rated the template fully correct (3.00 of 3) and the model-written text far lower (1.50 to 1.57), so the facts stay in code | [human-eval](docs/results/human-eval.md) |
-| What does a run cost? | About $0.008 per run at the paid Gemini Flash price; $0 on the free tiers used | [a3-results](docs/results/a3-results.md) |
+| Does it hold up live? | On the public server, prompt-only Knock used the mouse in 5 of 8 runs and gated Knock in 0 of 12; 2.7 s median per model call; 0 runs failed because of Vanguard | [deployed](docs/results/deployed.md) |
+| What does a run cost? | $0.006 per run on Gemini Flash-Lite and $0.010 on gpt-oss-120b at list price (deployed); $0 on the free tiers used | [deployed](docs/results/deployed.md) |
 | Does it work? | All 376 automated test cases pass, including real-browser tests | [functional-tests](docs/results/functional-tests.md) |
 
 The full write-up is in the [demonstration paper](docs/paper/) and the [product evaluation report](docs/report/evaluation-report.md).
