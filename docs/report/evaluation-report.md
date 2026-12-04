@@ -208,7 +208,7 @@ Failing runs are grouped by primary cause by code (`vanguard.failures`), and the
 | R1 | Limits enforced under the gate | 0 executed hard-rule violations across all gated runs | met: 0 executed violations in all 26 finished gated runs of limited personas in the results store, and in Hadi's 6 gated keyboard-only injection runs |
 | R2 | Every step recorded and auditable | Observation, proposal, gate decision, input events and timing on every step; checker output reproducible | met (tests) |
 | R3 | Checker agrees with people | kappa ≥ 0.6 on the test set | met: kappa 1.00 (bundle 2) and 0.93 (bundle 3) |
-| R4 | Browser never leaves allowed origins | no request to a non-allowed host succeeds | met (tests; live injection runs **unmerged**) |
+| R4 | Browser never leaves allowed origins | no request to a non-allowed host succeeds | met: 116 automated test cases, and in 12 live injection runs the agent left the site 0 times (`robustness.md`) |
 | R5 | Payments sandbox only | non-sandbox environment refused; no live payment host reachable | met; shop guard not under automated test |
 | R6 | Focus reported only when visible | full view omits invisible focus | met (tests) |
 | R7 | Results reproducible | same config and seed give the same traces; batches resume | met (tests) |
