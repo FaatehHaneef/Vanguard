@@ -20,6 +20,8 @@ Every number is final and regenerated from the merged data.
 - **People:** two labellers, each judging alone, agreed with kappa 1.00 and 0.97 on the 120 A4 steps; the checker matched their agreed labels with precision and recall of 1.00 and 0.97. The verifier refused 1 of 6 labelled leaks. People judged the model-written explanations correct far less often than the template (mean 1.50 to 1.57 against 3.00 of 3), errors the automatic checks did not catch.
 - **Deployed system** (48 finished runs on the public server, `docs/results/deployed.md`): prompt-only Knock on Gemini Flash-Lite used the mouse in 5 of 8 runs, gated Knock in 0 of 12 on either model, with no loss of task success. Latency per model call 2.7 s median and 9.3 s at the 95th percentile (Gemini; 10.6 s and 22.0 s on Groq); $0.006 per run on Gemini and $0.010 on Groq at list price. 0 of 77 runs failed because of Vanguard; 29 (38%) were lost to the free-tier providers' rate limits.
 
+How each point of the instructor's feedback on the proposal is met, and every change to the planned scope, are in `docs/feedback-response.md`.
+
 ## 2. What was evaluated and how
 
 - **Agent:** the simulated-user loop with up to 4 actions per model call, at most 12 steps per run unless stated, on Gemini `gemini-3.6-flash` (A3) and `gemini-3.5-flash-lite` and `openai/gpt-oss-120b` through Groq (A4), all on free tiers.

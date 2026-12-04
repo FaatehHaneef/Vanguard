@@ -202,6 +202,7 @@ More detail, including the data model and which parts use AI, is in [docs/archit
 | [Demonstration paper](docs/paper/) | IEEE-format system paper |
 | [Evaluation report](docs/report/evaluation-report.md) | Functional tests, AI evaluation, performance, cost and safety |
 | [PRD](docs/product/prd.md) · [API](docs/product/api.md) · [User guide](docs/product/user-guide.md) | Product documents and deployment runbook |
+| [Feedback and scope](docs/feedback-response.md) | How each point of the instructor's proposal feedback is met, and every scope change since A3 |
 | [Results](docs/results/) | Every result table, reproducible from the repository |
 | [Investor pitch](docs/pitch/index.html) | Ten slides with the Lean Canvas |
 | [AI use](AI_USE.md) | How AI tools were used to build and write this project |
