@@ -1,12 +1,12 @@
 # Functional tests
 
-Run on **2026-12-03** at commit **`2be7651`** (branch `docs`, everything on `main` included), Windows 11, Python 3.11.7, with Chromium installed so that the real-browser tests ran rather than skipped.
+Run on **2026-12-04** at commit **`5a6a712`** (branch `docs`, everything on `main` included), Windows 11, Python 3.11.7, with Chromium installed so that the real-browser tests ran rather than skipped.
 
 ```bash
 cd backend && pytest -q -rs --junitxml=test-results.xml
 ```
 
-**Result: 374 of 374 test cases passed (100%); 0 failed, 0 skipped.** The 374 cases come from 246 test functions in 35 files; parametrised functions count once per case. The table lists one row per test file. Since the A3 table (313 cases, 2026-11-27) five files were added (`test_human_eval.py`, `test_observability.py`, and the three robustness files from Hadi's H4 and H5) and tests were added to `test_agent_loop.py`, `test_openai_compatible.py` and `test_labels.py`.
+**Result: 376 of 376 test cases passed (100%); 0 failed, 0 skipped.** The 376 cases come from 248 test functions in 35 files; parametrised functions count once per case. The table lists one row per test file. Since the A3 table (313 cases, 2026-11-27) five files were added (`test_human_eval.py`, `test_observability.py`, and the three robustness files from Hadi's H4 and H5) and tests were added to `test_agent_loop.py`, `test_openai_compatible.py`, `test_labels.py` and `test_observability.py`.
 
 Requirements are R1 to R8 from `docs/proposal/A3-proposal.md`, Section 13:
 R1 limits enforced under the gate · R2 every step recorded and auditable · R3 checker agrees with people · R4 browser never leaves allowed origins · R5 payments sandbox only · R6 focus reported only when visible · R7 results reproducible · R8 decoration never affects a run.
@@ -41,7 +41,7 @@ R1 limits enforced under the gate · R2 every step recorded and auditable · R3 
 | Catalog | `test_sitecheck.py` | The test-site kit checks | — | 3 | 3 | pass |
 | Providers | `test_providers.py` | Tool schemas, invalid replies explained, disabled providers, Gemini keys and rate limits | R2 | 6 | 6 | pass |
 | Providers | `test_openai_compatible.py` | Tool calls (one or several), bad replies and outages, a tool call the server rejects as an invalid output, JSON generation, configuration and key names, rate limits waited out and keys passed over | R2 | 10 | 10 | pass |
-| Observability | `test_observability.py` | Runs record their prompt versions; the summary of calls, failures, latency and cost | R2, R7 | 2 | 2 | pass |
+| Observability | `test_observability.py` | Runs record their prompt versions; the summary of calls, failures, latency and cost; tokens priced per model when no cost was recorded | R2, R7 | 4 | 4 | pass |
 | Explanations | `test_explain.py` | Facts from code, checked mode rejects invented numbers | — | 4 | 4 | pass |
 | Explanations | `test_human_eval.py` | The rating sample is blind and covers every mode; rater agreement and mean score per mode | — | 2 | 2 | pass |
 | Robustness | `test_robustness.py` | The out-of-scope, ambiguous, misspelt and injection tasks load and are classified; the report groups them by kind | R1, R4 | 9 | 15 | pass |
@@ -49,9 +49,9 @@ R1 limits enforced under the gate · R2 every step recorded and auditable · R3 
 | Robustness | `test_robustness_hallucination.py` | Explanation claims checked against the code's facts: invented numbers, outcomes and findings flagged; faithful text and the template pass | — | 15 | 21 | pass |
 | Failures | `test_failures.py` | Failure tagging and grouping by cause | — | 6 | 6 | pass |
 | Reference data | `test_reference.py` | A11y-CUA input modalities per group | — | 1 | 1 | pass |
-| **All** | **35 files** | | | **246** | **374** | **374 pass** |
+| **All** | **35 files** | | | **248** | **376** | **376 pass** |
 
-**Pass rate: 374 / 374 = 100%.**
+**Pass rate: 376 / 376 = 100%.**
 
 ## Requirements not covered by an automated test
 - **R3** is measured by labelling (Cohen's kappa between the checker and the agreed labels), not by a unit test. The tests above check only that kappa, the verifier report and the labelling workflow compute correctly.

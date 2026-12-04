@@ -11,7 +11,7 @@ Placeholders written **[FINAL: ...]** are numbers that are regenerated from the 
 
 ## 1. Summary
 
-- **Functional tests:** 374 of 374 automated test cases pass (246 test functions in 35 files), including 12 in a real Chromium and 116 prompt-injection cases.
+- **Functional tests:** 376 of 376 automated test cases pass (248 test functions in 35 files), including 12 in a real Chromium and 116 prompt-injection cases.
 - **Enforcement:** on the same task, agent and model, only the code-enforced gate stopped every leak: 0 of 3 gated keyboard-only runs leaked, against 3 of 3 under prompt-only, bounded perception and the verifier. Task success was unchanged (3 of 3 for each method).
 - **Model dependence:** whether a prompt-only persona keeps its limit depends on the model (Gemini 3.6 Flash clicked in every prompt-only run; Gemini 3.5 Flash-Lite and gpt-oss-120b in none). The gate gave 0 executed leaks with all three models.
 - **Twin runs:** a planted barrier for magnifier users appeared only when the perception limit was enforced (3 of 3 successes with the full page, 0 of 3 with the magnified view).
@@ -30,14 +30,14 @@ Placeholders written **[FINAL: ...]** are numbers that are regenerated from the 
 
 ## 3. Functional tests
 
-Source: `docs/results/functional-tests.md` (run on 2026-12-03 at commit `2be7651`).
+Source: `docs/results/functional-tests.md` (run on 2026-12-04 at commit `5a6a712`).
 
 | Measure | Value |
 |---|---|
-| Test cases | 374 |
-| Passed / failed / skipped | 374 / 0 / 0 |
+| Test cases | 376 |
+| Passed / failed / skipped | 376 / 0 / 0 |
 | Pass rate | **100%** |
-| Test functions / files | 246 / 35 |
+| Test functions / files | 248 / 35 |
 | Real-browser tests (Chromium) | 12 |
 | Prompt-injection cases (`test_injection.py`) | 116 |
 

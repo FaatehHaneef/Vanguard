@@ -112,7 +112,7 @@ All sites are fictional and payments run in the Braintree sandbox only, so no re
 | Prompt injection? | 0 of 24 injected notices followed; the S0 origin rule held in all 116 injection test cases | [robustness](docs/results/robustness.md) |
 | Can the model write the explanations? | People rated the template fully correct (3.00 of 3) and the model-written text far lower (1.50 to 1.57), so the facts stay in code | [human-eval](docs/results/human-eval.md) |
 | What does a run cost? | About $0.008 per run at the paid Gemini Flash price; $0 on the free tiers used | [a3-results](docs/results/a3-results.md) |
-| Does it work? | All 374 automated test cases pass, including real-browser tests | [functional-tests](docs/results/functional-tests.md) |
+| Does it work? | All 376 automated test cases pass, including real-browser tests | [functional-tests](docs/results/functional-tests.md) |
 
 The full write-up is in the [demonstration paper](docs/paper/) and the [product evaluation report](docs/report/evaluation-report.md).
 
