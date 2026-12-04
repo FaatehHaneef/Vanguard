@@ -1,8 +1,9 @@
 """Cost per run, failure rate and latency of the deployed instance (docs/results/deployed.md).
 
-Reads the public API only: the `deployed-*` batches, their runs and steps, and
-`/observability`. Cost is priced from each run's tokens at list price, because the
-first deployed runs were recorded before per-model prices were set on the server.
+Reads the public API only: the `deployed-*` batches, their runs and steps. Cost is priced
+from each run's tokens at list price, because the first deployed runs were recorded before
+per-model prices were set on the server. Latency is per model call, over every model call
+of these batches (not `/observability`'s time window), with Vanguard's percentile.
 
     python backend/scripts/deployed_stats.py [https://<host>]
 """
@@ -12,6 +13,18 @@ import statistics
 import sys
 import urllib.request
 from collections import defaultdict
+
+
+def percentile(values: list[float], q: float) -> float:
+    """As vanguard.metrics.percentile: linear interpolation, q in 0..100."""
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * q / 100
+    low = int(position)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+
 
 # (input, output) USD per million tokens: Gemini 3.5 Flash-Lite and gpt-oss-120b on Groq.
 PRICE = {"gemini": (0.30, 2.50), "groq": (0.33, 0.71)}
@@ -26,7 +39,16 @@ def main(host: str) -> None:
             return json.load(response)
 
     batches = [b["batch_id"] for b in get("/batches") if b["batch_id"].startswith("deployed-")]
-    groups = defaultdict(lambda: {"runs": 0, "unavailable": 0, "other_failed": 0, "done": []})
+    groups = defaultdict(
+        lambda: {
+            "runs": 0,
+            "unavailable": 0,
+            "other_failed": 0,
+            "done": [],
+            "latencies": [],
+            "invalid": 0,
+        }
+    )
     outcomes = defaultdict(lambda: defaultdict(int))
     for batch_id in batches:
         for run in get(f"/runs?batch_id={batch_id}"):
@@ -43,6 +65,10 @@ def main(host: str) -> None:
                 continue
             group["runs"] += 1
             steps = get(f"/runs/{run['id']}/steps")
+            for step in steps:
+                if step.get("in_call", 0) == 0:  # the step that carries its model call
+                    group["latencies"].append(step["latency_ms"])
+                    group["invalid"] += step.get("proposed") is None
             tokens_in = sum(s.get("input_tokens") or 0 for s in steps)
             tokens_out = sum(s.get("output_tokens") or 0 for s in steps)
             calls = sum(1 for s in steps if (s.get("input_tokens") or 0) > 0)
@@ -67,19 +93,12 @@ def main(host: str) -> None:
                 f"{mean[2]:,.0f} input and {mean[3]:,.0f} output tokens, cost ${mean[4]:.4f} "
                 f"(highest ${max(x[4] for x in done):.4f}); all runs ${sum(x[4] for x in done):.4f}"
             )
-    observability = get("/observability")
-    print("\n/observability:")
-    for row in observability["usage"]:
-        if row["agent_calls"] and row["model"] != "scripted":
-            print(
-                f"  {row['model']}: {row['agent_calls']} calls, "
-                f"{row['invalid_outputs']} invalid, p50 {row['latency_p50_ms'] / 1000:.1f} s, "
-                f"p95 {row['latency_p95_ms'] / 1000:.1f} s"
-            )
-    print(
-        f"  runs {observability['runs']}, failed {observability['failed_runs']} "
-        f"(model unavailable {observability['model_unavailable_runs']})"
-    )
+        latencies = group["latencies"]
+        print(
+            f"  model calls in finished runs: {len(latencies)}, {group['invalid']} invalid; "
+            f"latency p50 {percentile(latencies, 50) / 1000:.1f} s, "
+            f"p95 {percentile(latencies, 95) / 1000:.1f} s"
+        )
 
 
 if __name__ == "__main__":
