@@ -154,6 +154,23 @@ Three modes, 20 runs each (60 items, `data/human-eval/explanations/`, model `gpt
 - **Deterministic hallucination check** (`docs/results/hallucination.md`): 0 of 20 flagged in each mode (95% CI 0% to 16%). It catches invented numbers, outcomes, refusals, limits and findings, but not claims that need reading for meaning.
 - **Human ratings** (correct, complete, clear, 1 to 3; `docs/results/human-eval.md`): both raters scored all 60 items alone. Agreement: kappa 0.69 for correct (78% exact), 0.81 for clear (90%); for complete kappa is about 0 (−0.01) although they agreed on 65% of items, because nearly every score was 3. Mean correctness: template 3.00, unchecked model text 1.50, checked model text 1.57; complete 3.00, 2.73, 2.67; clear 2.27, 2.60, 2.60. The model's text was clearer but often wrong in substance (for example treating the control's clicks as violations), and the checked mode barely helped, because it checks numbers, not claims.
 
+### 4.10 Dataset sizes
+
+The brief asks for at least 100 labelled examples per main AI component, or a justification for fewer.
+
+| Component | Labelled set | Size | Note |
+|---|---|---|---|
+| Leak checker | Steps judged by both labellers, alone (bundles 2 and 3) | **120** | Meets 100. Hard cases by design: about half refused or flagged, plus honeytokens and preview personas. Per persona: Cog 50, Knock 44, Echo 17, Iris 5, Wren 3 |
+| Simulated user (agent) | Runs with a deterministic success check: four-method, twin, suite, model and deployed runs | **every run in `docs/results/`** | Every run is scored by code against its task's success check; nothing is labelled by hand |
+| Explanation generator | Explanations rated by two people (20 runs, 3 modes each) | **60** | Below 100; see below |
+| Verifier | Labelled steps the verifier actually judged | **11** | Below 100; see below |
+| Safety | Injection test cases, 24 live injection notices, 9 out-of-scope, ambiguous and misspelt tasks | **116 + 24 + 9** | |
+
+**Why two sets are smaller.**
+- **Explanations (60).** Each item needs both people to read a full run record and three versions of its explanation, so 60 items is about 120 readings per person. The design is balanced (every run in every mode), which is what the comparison needs, and the result is not close: mean correctness 3.00 for the template against 1.50 and 1.57 for model text, with the raters agreeing on correctness at kappa 0.69. More items would narrow the interval but not change the decision to keep the template as the default.
+- **Verifier (11).** The verifier only runs when it is the chosen method, so few of the human-labelled steps come from verifier runs; it judged 45 steps in all, 11 of them labelled. Its recall is already far too low to be useful (it let 5 of 6 labelled leaks through), and the gate, which is deterministic, removes every leak. The verifier is the method we evaluated and rejected; more labels would refine its numbers, not the choice.
+- **Per persona.** Only Cog and Knock are evaluated personas, and the three preview personas are marked "not validated" in the product for exactly this reason.
+
 ## 5. Performance and cost
 
 | Measure | Value | Source |
@@ -186,11 +203,26 @@ The agent never invented an answer to an impossible task, but in half of those r
 
 ## 7. Error analysis
 
-Failing runs are grouped by primary cause by code (`vanguard.failures`), and the findings report attributes each failure to the site, the restriction, the agent or infrastructure, using the control's runs and the site manifest.
+Failing runs are grouped by primary cause by code (`vanguard.failures`, `GET /batches/{id}/failures`), and the findings report attributes each failure to the site, the restriction, the agent or infrastructure, using the control's runs and the site manifest.
 
-- **A3, all real-model runs:** 15 failing runs: 8 model unavailable, 7 persona leaks (all prompt-only) (`a3-results.md`).
-- **Task suite:** all 5 failures ran out of steps. On Riverside the findings report attributes all 4 failures to the agent, because the control succeeds on the same task in other runs and no limit explains them (`GET /findings?batches=suite-a3-riverside`).
-- **Twin runs:** Iris's 3 failures attributed to the restriction; Knock's 5 to the restriction (candidates for people to check) and 1 to the agent (`twins-and-versions.md`).
+**Counts.**
+- **A3, all real-model runs:** 15 failing runs: 8 model unavailable, 7 persona leaks, all under prompt-only (`a3-results.md`).
+- **Task suite:** all 5 failures ran out of steps; on Riverside all 4 were attributed to the agent, because the control succeeds on the same task in other runs (`task-level.md`).
+- **Twin runs:** Iris's 3 failures attributed to the restriction; Knock's 5 to the restriction and 1 to the agent (`twins-and-versions.md`).
+- **Deployed system (77 runs):** 29 model unavailable (rate limits), 11 invalid model output, 10 step limit, 5 persona leaks; 0 other failures (`deployed.md`).
+
+**By category, with an example and the fix.**
+
+| Category | Example | Cause | Fix |
+|---|---|---|---|
+| Persona leak (prompt-only) | Knock on Northgate, deployed, prompt-only: clicks into the search box and on the Search button instead of tabbing to them (2 of 2 runs) | The model ignores a limit written only in the prompt | **Applied:** the code-enforced gate, the product's main method (0 executed leaks in every gated run). Prompt-only is kept only as the baseline |
+| Model unavailable | 21 of 53 deployed Gemini runs refused with HTTP 429 or 503 | Free-tier per-minute and daily caps; bursts of "model overloaded" | **Applied:** key rotation with per-key rest (`0bf18e4`), several actions per call to halve calls (`ff88ff5`), resumable batches that rerun only missing runs, and recording these as infrastructure failures outside every rate. **Planned:** a paid tier for production |
+| Invalid model output | gpt-oss-120b asks to press a key 20 times when the tool allows at most 10 | The model's tool call does not match the schema | **Applied:** the reply is refused, explained to the model and recorded as an invalid output, not an outage (`d4b752d`); the run continues. 13 of 190 deployed Groq calls; 0 on Gemini |
+| Step limit, persona cannot reach a control | Knock on Tallowmere `tm-add-moss` tabs for 15 steps and never adds the candle; Cog succeeds in 3 steps | The "Add to cart" button hides its focus outline, so Knock cannot tell where focus is | **Applied:** reported as a restriction failure with a usability finding (a candidate barrier for people to check), not as an agent error. **Planned:** report the focused element's name in the observation even when the outline is hidden, to separate "cannot see focus" from "cannot reach" |
+| Step limit, error shown only by colour | Riverside `rc-report-recover`: nobody, the control included, notices the rejected form within 15 steps | The error is shown only as a red border | **Applied:** attributed to the site, because the control fails too. **Planned:** a "page did not change after submit" signal in the observation |
+| Looping on impossible tasks | On half of the out-of-scope tasks the agent kept trying until the step limit instead of saying it could not | The agent does not give up honestly | **Applied:** personas give up after 3 refused actions and the step limit is 15 (`97f4d25`). **Planned:** stop after several steps without progress and report "could not complete" |
+| Wrong explanation text | Explanation x001 (checked mode) calls Cog's clicks "policy or security" violations; Cog has no limits | The model misreads the meaning of the facts; the checked mode verifies only numbers | **Applied:** the template stays the default explanation. **Planned:** checks of meaning (who has limits, which steps were refused) before model text is shown |
+| Product defect found in deployment | `/observability` showed $0 cost; then a new opentelemetry-api release broke every API request in CI | No cost recorded per step; an unpinned dependency | **Applied:** cost priced per model from tokens (`86f1725`, `14583d8`); dependency pinned (`e3cd113`), both under test |
 
 ## 8. Limits of this evaluation
 
