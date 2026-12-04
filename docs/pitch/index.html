@@ -86,7 +86,7 @@
 </style>
 </head>
 <body>
-<!-- Placeholders marked [FINAL: ...] are filled from the merged results in Phase 3.
+<!-- All figures are filled from the final results (deployed figures: docs/results/deployed.md).
      Facts come from docs/proposal/A3-proposal.md, Sections 2, 10 and 12, and docs/results/. -->
 
 <!-- 1 Problem -->
@@ -201,14 +201,14 @@
     <p class="kicker">Running costs</p>
     <h2>A run costs <em>under one cent</em></h2>
     <div class="grid3" style="margin-top:10px">
-      <div class="panel lit"><span class="big amber" style="font-size:54px">$0.008</span>
-        <p style="font-size:17px;margin-top:8px">per run, measured on 24 A3 task-suite runs at the paid Gemini Flash price (about $0.0016 per step).</p></div>
+      <div class="panel lit"><span class="big amber" style="font-size:54px">$0.006</span>
+        <p style="font-size:17px;margin-top:8px">per run on the deployed server, measured on 32 Gemini Flash-Lite runs at list price (the most expensive run: $0.014).</p></div>
       <div class="panel"><span class="big amber" style="font-size:54px">~$60</span>
         <p style="font-size:17px;margin-top:8px">model use for a pilot of 2,000 runs a month of about 20 steps (about $120 after the January 2027 price change).</p></div>
       <div class="panel"><span class="big amber" style="font-size:54px">$20–40</span>
         <p style="font-size:17px;margin-top:8px">a month for one server (4 GB RAM) running the whole stack with Docker.</p></div>
     </div>
-    <p class="small" style="margin-top:22px">Deployed figures: [FINAL: cost per run and step latency p50 / p95 on the deployed server]. Sources: docs/results/a3-results.md; proposal Section 10; Gemini price list read 2026-11-22.</p>
+    <p class="small" style="margin-top:22px">Deployed: 2.7 s median and 9.3 s 95th-percentile time per model call (Gemini); 0 of 77 runs failed because of Vanguard; our 8 GB demo server costs about $2 a day. Sources: docs/results/deployed.md; docs/product/pricing.md; proposal Section 10; price lists read 2026-12-03.</p>
   </div>
   <div class="foot"><span>Vanguard · investor pitch</span><span>6</span></div>
 </section>

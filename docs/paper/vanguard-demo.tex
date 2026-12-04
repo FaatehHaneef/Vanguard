@@ -1,7 +1,7 @@
 % Vanguard: system demonstration paper (A4, Pure Product track).
 % IEEE conference template. Compile on Overleaf (upload this folder) or with any TeX Live:
 %   pdflatex vanguard-demo && pdflatex vanguard-demo
-% Numbers marked \TBD{...} are filled in from the final regenerated results.
+% All numbers are final. \TBD{...} (red) marks a number still to fill; none remain.
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
@@ -192,8 +192,12 @@ pointer action in 12 keyboard-only runs. Whether prompt-only works therefore dep
 model, while the gate held at 0 executed leaks for all three. Capability differed:
 Flash-Lite finished the form in 1 of 3 runs, running out of steps, and \texttt{gpt-oss-120b}
 in 5 of 6, at one action per call and so about three times the calls. Median step time was
-about 3\,s for both; Groq's rate limits put its 95th percentile at about 60\,s. On the deployed system: step latency p50 \TBD{s}, p95 \TBD{s}; cost per run
-\TBD{\$}; failure rate \TBD{\%}. 376 automated test cases, including tests in a real Chromium,
+about 3\,s for both; Groq's rate limits put its 95th percentile at about 60\,s. On the public deployment (48 finished runs on four sites), prompt-only Knock on
+Flash-Lite used the mouse in 5 of 8 runs, while none of the 12 gated runs did on either
+model, with no loss of task success. Latency per model call was 2.7\,s median and 9.3\,s at
+the 95th percentile on Gemini (10.6\,s and 22.0\,s on Groq); a run cost \$0.006 on Gemini and
+\$0.010 on Groq at list price. No run failed because of Vanguard; 38\,\% were lost to the
+free tiers' rate limits and are reported separately. 376 automated test cases, including tests in a real Chromium,
 pass in continuous integration.
 
 \section{Demonstration Scenario}
