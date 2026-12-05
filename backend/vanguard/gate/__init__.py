@@ -11,8 +11,21 @@ When an action is blocked the agent is told why, in words it can act on, and the
 step is recorded with the rule id.
 """
 
-from vanguard.contracts import Action, EnforcementOption, GateDecision, PersonaSpec
+from vanguard.contracts import Action, EnforcementOption, GateDecision, PersonaSpec, ToolGroup
 from vanguard.rules import RuleContext, hard_violations, s0_allowed_origin
+
+# How each tool group is named to a persona whose action was refused: the ways it can act.
+WAYS = {
+    ToolGroup.KEYBOARD: "the keyboard (press, e.g. Tab and Enter; type)",
+    ToolGroup.SCREEN_READER: "screen-reader commands (sr_next, sr_prev, sr_read, sr_activate)",
+    ToolGroup.MAGNIFIER: "the magnifier (pan, pan_to_focus)",
+}
+
+
+def ways_to_act(persona: PersonaSpec) -> str:
+    """The persona's own ways of acting, in words, for a refusal message ('' if none)."""
+    ways = [WAYS[group] for group in WAYS if group in persona.tool_groups]
+    return "They can use " + " or ".join(ways) + "." if ways else ""
 
 
 class ActionGate:
@@ -29,6 +42,9 @@ class ActionGate:
             violations = hard_violations(action, self.persona, ctx)
             if violations:
                 first = violations[0]
-                return GateDecision(allowed=False, rule=first.rule, message=first.message)
+                message = first.message
+                if first.rule == "H1":  # a refused pointer action: say what is left
+                    message = f"{message} {ways_to_act(self.persona)}".strip()
+                return GateDecision(allowed=False, rule=first.rule, message=message)
 
         return GateDecision(allowed=True)

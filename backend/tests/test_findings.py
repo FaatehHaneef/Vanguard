@@ -83,9 +83,9 @@ def test_going_round_the_same_pages_is_a_confusing_workflow():
 # ---------------------------------------------------------------- attribution
 
 
-def run(task, persona, outcome, run_id="r1", batch="b"):
+def run(task, persona, outcome, run_id="r1", batch="b", provider="fake"):
     config = RunConfig(
-        site_id="willowbrook", task_id=task, persona_id=persona, provider="fake", batch_id=batch
+        site_id="willowbrook", task_id=task, persona_id=persona, provider=provider, batch_id=batch
     )
     return RunSummary(
         id=run_id,
@@ -184,3 +184,42 @@ def test_the_restriction_when_the_same_persona_succeeds_without_enforcement():
                                 controls("wb-callback", 3, 0), twins)  # fmt: skip
     assert result.attribution is Attribution.RESTRICTION
     assert "only described (100% of 3 runs)" in result.reason
+
+
+def test_control_runs_come_from_the_same_provider():
+    """A fake (scripted) control that fails says nothing about a Gemini run."""
+
+    class Store:
+        def __init__(self, runs):
+            self.runs = runs
+
+        def list_runs(self, limit=0):
+            return self.runs
+
+    fake_controls = [
+        run("wb-callback", "unrestricted", RunOutcome.GAVE_UP, run_id=f"f{i}", batch="m")
+        for i in range(4)
+    ]
+    real_control = run(
+        "wb-callback", "unrestricted", RunOutcome.SUCCESS, run_id="g1", batch="x", provider="gemini"
+    )
+    echo = run("wb-callback", "screen-reader", RunOutcome.GAVE_UP, run_id="e1", provider="gemini")
+    chosen, _ = findings._control_runs(Store([*fake_controls, real_control]), echo, {})
+    assert [r.id for r in chosen] == ["g1"]
+
+
+def test_a_refused_click_says_how_the_persona_can_act():
+    from vanguard import catalog
+    from vanguard.contracts import EnforcementOption
+    from vanguard.gate import ActionGate
+    from vanguard.rules import RuleContext
+
+    ctx = RuleContext(current_url=HOME, start_url=HOME, allowed_origins=["http://localhost:3101"])
+    for persona_id, expected in [
+        ("screen-reader", "screen-reader commands"),
+        ("keyboard-only", "the keyboard"),
+    ]:
+        gate = ActionGate(catalog.persona(persona_id), [EnforcementOption.GATE])
+        decision = gate.decide(click("e1"), ctx)
+        assert not decision.allowed and decision.rule == "H1"
+        assert "cannot use a mouse" in decision.message and expected in decision.message

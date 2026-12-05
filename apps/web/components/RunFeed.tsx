@@ -176,7 +176,7 @@ export function RunFeed() {
           <p className="text-xl text-parchment">{outcomeText(run)}</p>
           <p className="text-mist">
             {run.config.task_id} on {run.config.site_id} ·{" "}
-            {run.config.enforcement.join(" + ")} · {run.steps} steps ·{" "}
+            {run.config.enforcement.join(" + ")} · {run.steps} {run.steps === 1 ? "step" : "steps"} ·{" "}
             {run.blocked} refused
           </p>
           {run.error ? (

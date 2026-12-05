@@ -360,9 +360,11 @@ def attribute(
 def _control_runs(
     store: RunStore, summary: RunSummary, cache: dict
 ) -> tuple[list[RunSummary], list[int]]:
-    """Finished control runs of the same task: from the same batch when it has any,
-    otherwise from every batch. Returns the runs and the step counts of the successes."""
-    key = (summary.config.task_id, summary.config.batch_id)
+    """Finished control runs of the same task and the same model provider: from the same
+    batch when it has any, otherwise from every batch. The provider must match because a
+    scripted test model or a weaker model says nothing about what this run's model can do.
+    Returns the runs and the step counts of the successes."""
+    key = (summary.config.task_id, summary.config.batch_id, summary.config.provider)
     if key not in cache:
         everything = cache.setdefault("_all", store.list_runs(limit=100_000))
         controls = [
@@ -370,6 +372,7 @@ def _control_runs(
             for run in everything
             if run.status is RunStatus.FINISHED
             and run.config.task_id == summary.config.task_id
+            and run.config.provider == summary.config.provider
             and catalog.persona(run.config.persona_id).is_control
         ]
         same_batch = [run for run in controls if run.config.batch_id == summary.config.batch_id]
@@ -380,13 +383,14 @@ def _control_runs(
 
 
 def _twin_runs(cache: dict, summary: RunSummary) -> list[RunSummary]:
-    """Finished prompt-only runs of the same persona and task (any batch)."""
+    """Finished prompt-only runs of the same persona, task and model provider (any batch)."""
     return [
         run
         for run in cache["_all"]
         if run.status is RunStatus.FINISHED
         and run.config.persona_id == summary.config.persona_id
         and run.config.task_id == summary.config.task_id
+        and run.config.provider == summary.config.provider
         and run.config.enforcement == [EnforcementOption.PROMPT_ONLY]
     ]
 
