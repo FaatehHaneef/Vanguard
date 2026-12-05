@@ -9,6 +9,8 @@
 \usepackage{xcolor}
 \usepackage{url}
 \usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
 \newcommand{\TBD}[1]{\textcolor{red}{[#1]}}
 
 \begin{document}
@@ -58,6 +60,27 @@ by hand; neither scales, and neither produces evidence. Vanguard contributes:
 (4) usability findings with failure attribution; and
 (5) a product around them: live view, replay, comparison reports and a configuration studio.
 
+\section{Related Work}
+\textbf{LLM-simulated users.} Language models have been used to generate synthetic data for
+HCI research~\cite{hamalainen2023} and to simulate users in usability studies; persona-driven
+workflows now produce usability reports grounded in established standards~\cite{touir2026}.
+Benchmarks of persona-driven user simulation measure how well agents adhere to the traits they
+are given across thousands of tasks~\cite{huang2026}, and studies of persona collapse find that
+responses from detailed profiles cluster into a few classes, unlike human
+responses~\cite{xiao2026}. Critics warn that simulated participants risk an ``illusion of
+artificial inclusion'' when they replace the people they stand for~\cite{agnew2024}. Vanguard
+takes that warning as a design rule: it audits simulations rather than presenting them as users.
+
+\textbf{Agents and accessibility.} TaskAudit drives mobile apps with agents through a screen-reader
+proxy to find functional accessibility errors~\cite{zhong2026}; vision-language models asked to
+simulate low vision ``tend to infer beyond the specified vision ability''~\cite{natalie2025};
+and the A11y-CUA dataset compares computer-use agents with blind, low-vision and sighted users on
+the same tasks~\cite{mohanbabu2026}. These works show that limits matter and are often broken.
+None, to our knowledge, enforces a persona's limits at the moment of action, compares
+enforcement methods on identical tasks, or checks every step for leaks with evidence from the
+browser, which is the gap Vanguard addresses. Markup checkers inspect pages rather than task
+behaviour, so they cannot say whether a keyboard user can actually finish a task.
+
 \section{System Overview}
 A user picks one or more characters, each a persona, then a website and a task, and a
 method for keeping the limits. Each character works the real site in Chromium. The user
@@ -83,7 +106,53 @@ first-time visitor). Knock (keyboard-only) and Cog (unrestricted, the control) a
 evaluated; Echo (screen reader), Iris (magnifier) and Wren (first-time visitor) run as
 preview personas.
 
-\textbf{Architecture.} A Next.js web app talks to a FastAPI backend. The agent loop observes
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, text width=2.55cm, minimum height=9.5mm, inner sep=2pt},
+  ai/.style={box, fill=orange!18},
+  code/.style={box, fill=blue!8},
+  ext/.style={box, fill=gray!12, dashed},
+  arr/.style={-{Stealth[length=1.8mm]}, thick}]
+% middle row
+\node[code] (web)   at (0,0)    {Web app (Next.js): lobby, live view, replay, findings, compare, studio};
+\node[code] (api)   at (3.55,0) {API (FastAPI): batches, run controller};
+\node[ai]   (agent) at (7.1,0)  {Simulated user (LLM, function calling)};
+\node[code] (gate)  at (10.65,0){Gate: rules H1--H4 and S0, in code};
+\node[code] (exec)  at (14.2,0) {Executor: Playwright and Chromium};
+% top row
+\node[ext]  (llm)   at (7.1,1.75) {Gemini or gpt-oss-120b (Groq)};
+\node[ext]  (sites) at (14.2,1.75){Eight test sites (own Docker images)};
+% bottom row
+\node[code] (check) at (0,-1.75)    {Checker, metrics, findings, attribution};
+\node[code] (store) at (3.55,-1.75) {Trace store (PostgreSQL)};
+\node[code] (o11y)  at (7.1,-1.75)  {Observability: model, prompt version, latency, cost};
+\node[ai]   (ver)   at (10.65,-1.75){Verifier (optional LLM)};
+\node[ai]   (expl)  at (0,-3.45)    {Explanation generator (LLM; facts from code)};
+% arrows
+\draw[arr] (web) -- (api);
+\draw[arr] (api) -- (agent);
+\draw[arr] (agent) -- (gate);
+\draw[arr] (gate) -- (exec);
+\draw[arr, <->] (agent) -- (llm);
+\draw[arr, <->] (exec) -- (sites);
+\draw[arr, dashed, <->] (gate) -- (ver);
+\draw[arr] (exec.north west) to[bend right=28] node[above, font=\scriptsize]{bounded observation} (agent.north east);
+\draw[arr] (exec.south) -- ++(0,-2.55) -| (store.south);
+\draw[arr] (store) -- (check);
+\draw[arr] (check) -- (web);
+\draw[arr] (store) -- (o11y);
+\draw[arr] (check) -- (expl);
+\end{tikzpicture}
+\caption{Architecture. Orange: parts that use a language model. Blue: deterministic code. Grey,
+dashed: external services and the sites under test. Every step's observation, proposal, gate
+decision, input events and timing are stored; verdicts, metrics, findings and explanation facts
+are recomputed from the store by code.}
+\label{fig:arch}
+\end{figure*}
+
+\textbf{Architecture} (Fig.~\ref{fig:arch}). A Next.js web app talks to a FastAPI backend. The agent loop observes
 the page, asks the model for the next actions, passes each through the gate (and the
 verifier, when enabled), executes it in Chromium through Playwright, and records the step in
 PostgreSQL. Leak verdicts, metrics, findings and comparisons are recomputed from the stored
@@ -117,9 +186,25 @@ proves a leak.
 facts computed by code. In its \emph{checked} mode the text is rejected if it states a number
 not in the facts; a template is the fallback.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/replay.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/observability.png}
+\caption{The deployed product. Left: the replay of a run, step by step, with the model's
+proposal and reason, the gate's refusal (rule H1), the result in the page and the checker's
+finding. Right: the observability page, with calls, invalid outputs, latency, tokens and cost
+per model and prompt version, and the most recent failed runs.}
+\label{fig:product}
+\end{figure*}
+
 \section{Evaluation}
 All results use 3 runs per group on short tasks with a 12-step cap, on Gemini's free tier,
-unless stated otherwise; differences are directions rather than precise sizes.
+unless stated otherwise; differences are directions rather than precise sizes. The labelled
+sets are 120 human-labelled steps for the checker, 60 human-rated explanations and 11 labelled
+steps judged by the verifier. The two smaller sets are justified by cost and by the size of the
+effect: each explanation needs two people to read a full run, and the verifier, the method we
+reject, already let 5 of 6 labelled leaks through. Agent runs are scored by code against each
+task's success check.
 
 \textbf{Four methods on one task} (Table~\ref{tab:methods}). With the gate, the keyboard-only
 persona completed the call-back form in every run without one executed pointer action, at the
@@ -192,24 +277,68 @@ pointer action in 12 keyboard-only runs. Whether prompt-only works therefore dep
 model, while the gate held at 0 executed leaks for all three. Capability differed:
 Flash-Lite finished the form in 1 of 3 runs, running out of steps, and \texttt{gpt-oss-120b}
 in 5 of 6, at one action per call and so about three times the calls. Median step time was
-about 3\,s for both; Groq's rate limits put its 95th percentile at about 60\,s. On the public deployment (48 finished runs on four sites), prompt-only Knock on
-Flash-Lite used the mouse in 5 of 8 runs, while none of the 12 gated runs did on either
-model, with no loss of task success. Latency per model call was 2.7\,s median and 9.3\,s at
-the 95th percentile on Gemini (10.6\,s and 22.0\,s on Groq); a run cost \$0.006 on Gemini and
-\$0.010 on Groq at list price. No run failed because of Vanguard; 38\,\% were lost to the
-free tiers' rate limits and are reported separately. 376 automated test cases, including tests in a real Chromium,
-pass in continuous integration.
+about 3\,s for both; Groq's rate limits put its 95th percentile at about 60\,s.
+
+\textbf{The deployed system} (Table~\ref{tab:deployed}). On the public deployment, Knock and
+Cog ran one task on each of four sites, prompt-only and gated, twice each: 77 runs, of which
+48 finished. Prompt-only Knock on Flash-Lite used the mouse in 5 of 8 runs, on the three tasks
+that involve controls, which shows that whether a prompt holds depends on the task as well as
+the model. None of the 12 gated runs did, on either model, and the gate cost no task success:
+gated and prompt-only Knock each succeeded in 4 of 8 Gemini runs. No run failed because of
+Vanguard; 29 of 77 were lost to the free tiers' rate limits and are reported separately, never
+counted as results. 376 automated test cases, including tests in a real Chromium, pass in
+continuous integration on every change.
+
+\begin{table}[t]
+\caption{The deployed system: 77 runs on four sites (Knock and Cog, prompt-only and gate, 2 repeats)}
+\label{tab:deployed}
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Flash-Lite & gpt-oss-120b\\
+\midrule
+Knock used the mouse, prompt-only & 5/8 & 0/4\\
+Knock used the mouse, gate & \textbf{0/8} & \textbf{0/4}\\
+Runs finished / started & 32/53 & 16/24\\
+Lost to provider rate limits & 21 & 8\\
+Failed because of Vanguard & 0 & 0\\
+Invalid outputs / model calls & 0/237 & 13/190\\
+Latency per call, median & 2.7\,s & 10.6\,s\\
+Latency per call, 95th percentile & 9.3\,s & 22.0\,s\\
+Cost per run at list price & \$0.0062 & \$0.0098\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Error analysis.} Failing runs are tagged by cause by code, and each failure is attributed
+to the site, the restriction, the agent or infrastructure. Persona leaks occur only under
+prompt-only and are removed by the gate. Model outages are handled by key rotation, several
+actions per call and resumable batches, and are kept out of every rate. Invalid tool calls
+(13 of 190 on Groq) are refused, explained to the model and recorded. Two task failures are
+findings rather than errors: on Tallowmere, Knock never finds an ``Add to cart'' button whose
+focus outline is hidden, while Cog succeeds (attributed to the restriction); on Riverside,
+nobody notices a form error shown only by a red border, the control included (attributed to
+the site). The open problems are honest failure, since the agent kept trying impossible tasks
+until the step limit in half of the cases, and explanations that are wrong in meaning; for both,
+the planned fix is a check in code (no progress for several steps; who holds which limits).
 
 \section{Demonstration Scenario}
-A site owner opens Vanguard and sends Knock (keyboard-only) and Cog (the control) to request a
-call-back on a clinic's website, comparing prompt-only with the gate. In the live view, Knock
-reaches for the mouse; the gate refuses and says why, and Knock tabs to the form instead. The
-replay shows each step's perception, proposal and decision. The owner then runs Iris on a
-library's book page and sees her fail only when her magnified view is enforced; the findings
-report marks this as a candidate barrier for people to check. A comparison of the clinic's old
-and redesigned versions shows no new failures. Two failure cases are shown on purpose: a gate
-refusal, and the model service being unavailable, which the product records as an
-infrastructure failure instead of a result.
+The demonstration runs on the public deployment. A site owner opens Vanguard and sends Knock
+(keyboard-only) and Cog (the control) to request a call-back on a clinic's website, comparing
+prompt-only with the gate. In the live view Knock works the form by keyboard; whenever he
+reaches for the mouse, the gate refuses and says why. The replay (Fig.~\ref{fig:product}) shows each
+step's perception, proposal and decision, and the comparison shows success and leaks per method.
+The owner then runs Iris on a library's book page and sees her fail only when her magnified view
+is enforced, and compares the clinic's old and redesigned versions.
+
+Two failure cases are shown on purpose. \emph{First}, Knock is asked to book the earliest Tuesday
+appointment, whose time slots work only with a mouse. He tabs through the page until the step
+limit, and Vanguard attributes the failure to the restriction, naming the barrier: the slots
+cannot be reached by keyboard. A simulated user that ``succeeded'' here would have broken its
+limit. \emph{Second}, a model-written explanation calls the control's clicks ``policy or
+security'' violations, although Cog has no limits; it passes the automatic number check, which
+is why the product shows the template by default. The observability page then shows the calls,
+cost and any provider failures of the session.
 
 \section{Limitations}
 Results come from few runs per group, short tasks and three models. The magnifier and
@@ -221,8 +350,22 @@ cannot establish accessibility compliance or stand in for people with disabiliti
 findings are candidates for evaluation by people, and failures attributed to the agent are
 failures of the simulation, not of the website.
 
+Some plans from the proposal changed. The local open model was replaced by the same open model
+served through Groq, for lack of a GPU; a fine-tuned enforcement model, an ownership check for
+testing outside sites, and PDF and e-mail reports were not built; the preview personas were not
+labelled enough to be validated. Every change and its reason is recorded with the product.
+
+\section{Conclusion}
+Vanguard treats a simulated user's limits as a specification that code enforces and audits,
+step by step. Across four methods, three models and a public deployment, only the code-enforced
+gate kept a keyboard-only persona within its limit every time, without costing task success,
+while the checker agreed with two human labellers and every failure was attributed to a cause.
+The same audit showed where a language model should not be trusted: model-written explanations
+were often wrong in meaning, so facts stay in code. Vanguard is available as a deployed web
+application and as one Docker Compose command.
+
 \bibliographystyle{IEEEtran}
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \bibitem{mohanbabu2026} Mohanbabu, Natalie, Kim, Guo and Pavel, ``A11y-CUA Dataset:
 Characterizing the Accessibility Gap in Computer Use Agents,'' in \emph{Proc. CHI}, 2026,
 arXiv:2602.09310.
@@ -237,6 +380,13 @@ Vol-4249, 2026.
 \bibitem{zhong2026} Zhong, Chen, Win Kyi, Li, Fogarty and Wobbrock, ``TaskAudit: Detecting
 Functiona11ity Errors in Mobile Apps via Agentic Task Execution,'' in \emph{Proc. CHI}, 2026,
 arXiv:2510.12972.
+\bibitem{hamalainen2023} P.~H{\"a}m{\"a}l{\"a}inen, M.~Tavast and A.~Kunnari, ``Evaluating Large
+Language Models in Generating Synthetic HCI Research Data: a Case Study,'' in \emph{Proc. CHI},
+2023, doi:10.1145/3544548.3580688.
+\bibitem{agnew2024} Agnew et al., ``The Illusion of Artificial Inclusion,'' in \emph{Proc. CHI},
+2024.
+\bibitem{huang2026} Huang et al., ``AgentPersonaBench: Benchmarking Persona-Driven User
+Simulation,'' arXiv:2610.04379, 2026.
 \end{thebibliography}
 
 \end{document}
