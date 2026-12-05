@@ -41,15 +41,21 @@ def test_run_lifecycle(client):
     assert client.get(f"/runs/{run_id}/steps").json()
 
 
-def test_preview_persona_rejects_gate(client):
+@pytest.mark.parametrize(
+    "persona", ["keyboard-only", "screen-reader", "magnifier", "first-time", "unrestricted"]
+)
+@pytest.mark.parametrize("option", ["prompt_only", "gate", "bounded_perception", "verifier"])
+def test_every_builtin_persona_runs_with_every_option(client, persona, option):
     body = {
         "site_id": "tallowmere",
         "task_id": "buy-one",
-        "persona_id": "screen-reader",
-        "enforcement": ["gate"],
+        "persona_id": persona,
+        "enforcement": [option],
         "provider": "fake",
     }
-    assert client.post("/runs", json=body).status_code == 422
+    created = client.post("/runs", json=body)
+    assert created.status_code == 202, created.text
+    assert client.get(f"/runs/{created.json()['id']}").json()["status"] == "finished"
 
 
 def test_task_must_match_site(client):

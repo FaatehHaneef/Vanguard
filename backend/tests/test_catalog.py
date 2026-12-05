@@ -15,7 +15,7 @@ def test_five_personas_load():
 def test_full_and_preview_split():
     status = {pid: spec.status for pid, spec in catalog.personas().items()}
     full = {pid for pid, value in status.items() if value is PersonaStatus.FULL}
-    assert full == {"keyboard-only", "unrestricted"}
+    assert full == {"keyboard-only", "unrestricted", "screen-reader", "magnifier", "first-time"}
 
 
 def test_exactly_one_control():

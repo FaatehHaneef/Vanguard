@@ -3,7 +3,7 @@
   "name": "Wren",
   "character": "wren",
   "represents": "A first-time visitor with little knowledge of the shop or its products",
-  "status": "preview",
+  "status": "full",
   "limits": ["L4"],
   "perception": "full",
   "tool_groups": ["keyboard", "pointer", "navigation", "control"],

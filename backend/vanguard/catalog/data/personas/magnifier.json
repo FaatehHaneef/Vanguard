@@ -3,7 +3,7 @@
   "name": "Iris",
   "character": "iris",
   "represents": "A shopper with low vision who uses a screen magnifier",
-  "status": "preview",
+  "status": "full",
   "limits": ["L3"],
   "perception": "magnified",
   "tool_groups": ["pointer", "keyboard", "magnifier", "navigation", "control"],
