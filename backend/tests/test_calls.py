@@ -195,3 +195,13 @@ def test_the_cli_opens_the_shared_store(monkeypatch, tmp_path):
         assert deps.get_store() is not None
     finally:
         get_settings.cache_clear()
+
+
+def test_repeating_an_action_that_changed_nothing_ends_the_call(store):
+    # Escape changes nothing on the page, so the call's repeated Escapes are dropped and the
+    # model is asked again, with "nothing you perceive changed" in its history.
+    escape = Action(tool="press", key="Escape", rationale="close")
+    script = [[escape, escape, escape], *[[TAB, ENTER]] * 4]
+    summary, steps, provider = run(store, script, per_call=3)
+    assert [(s.call, s.in_call) for s in steps[:2]] == [(0, 0), (1, 0)]
+    assert summary.outcome is RunOutcome.SUCCESS

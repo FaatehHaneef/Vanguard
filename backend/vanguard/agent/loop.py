@@ -97,6 +97,10 @@ async def run_once(
                     observation = await executor.observe()
                     if not _refs_present(action, observation):
                         break  # planned on an element that is gone: ask the model again
+                    if _changed_nothing(history[-1], observation) and _same_action(
+                        history[-1].proposed, action
+                    ):
+                        break  # repeating an action that had no effect: ask the model again
                     started_at = datetime.now(UTC)
                     began = time.perf_counter()
                 ctx = RuleContext(
@@ -144,6 +148,24 @@ def _refs_present(action: Action | None, observation: Observation) -> bool:
         return False
     refs = [ref for ref in (action.ref, action.to_ref) if ref]
     return all(f"[{ref}]" in observation.content for ref in refs)
+
+
+def _changed_nothing(previous: StepRecord, observation: Observation) -> bool:
+    """The previous action was carried out but left what the persona perceives exactly as it
+    was (same address, same observation). The rest of the call was planned on the hope that
+    it would change something, so the model is asked again and its history says so."""
+    return (
+        previous.executed
+        and previous.observation.url == observation.url
+        and previous.observation.content == observation.content
+    )
+
+
+def _same_action(previous: Action | None, action: Action | None) -> bool:
+    """The same tool with the same arguments (the rationale aside)."""
+    if previous is None or action is None:
+        return False
+    return previous.model_dump(exclude={"rationale"}) == action.model_dump(exclude={"rationale"})
 
 
 def _continue_call(step: StepRecord) -> bool:
