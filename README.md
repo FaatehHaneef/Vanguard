@@ -37,11 +37,11 @@ Each persona is built from a small set of limits, and the gate enforces those li
 
 | | Persona | Limits | Status |
 |---|---|---|---|
-| ⌨️ | **Knock**, a shopper who uses only a keyboard | L1: no mouse, trackpad or touch | Evaluated |
-| 🔊 | **Echo**, a blind shopper with a screen reader | L1, L2: perceives only what a screen reader announces | Preview |
-| 🔍 | **Iris**, a low-vision shopper with a 400% magnifier | L3: sees only the magnified window | Preview |
-| 🧭 | **Wren**, a first-time visitor | L4: knows nothing about the site beyond what it has seen | Preview |
-| 🤖 | **Cog**, the unrestricted control | none: the reference for how often an unconstrained agent would break the limits | Evaluated |
+| ⌨️ | **Knock**, a shopper who uses only a keyboard | L1: no mouse, trackpad or touch | Enforced; evaluated in depth |
+| 🔊 | **Echo**, a blind shopper with a screen reader | L1, L2: perceives only what a screen reader announces | Enforced |
+| 🔍 | **Iris**, a low-vision shopper with a 400% magnifier | L3: sees only the magnified window | Enforced |
+| 🧭 | **Wren**, a first-time visitor | L4: knows nothing about the site beyond what it has seen | Enforced |
+| 🤖 | **Cog**, the unrestricted control | none: the reference for how often an unconstrained agent would break the limits | Evaluated in depth |
 
 You can make your own personas, sites and tasks in the configuration studio, without code.
 
@@ -210,7 +210,7 @@ More detail, including the data model and which parts use AI, is in [docs/archit
 ## Limits, safety and honesty
 
 - Vanguard is **early, cheap pre-testing**. It does not replace testing with disabled people and does not claim to simulate them; its findings are candidate barriers for people to check.
-- Echo, Iris and Wren are **preview** personas: they run, but their results are not yet validated against people.
+- All five personas have their limits enforced (the gate for actions and knowledge; bounded perception for the screen-reader and magnifier users). Knock and Cog are evaluated in the most depth; the checker's agreement with people rests on fewer labelled steps for Echo, Iris and Wren (17, 5 and 3), whose live checks are in [personas](docs/results/personas.md).
 - The browser can only go to allowed origins (rule S0, always enforced), and payments are sandbox only.
 - The test sites were built by the team, so results are indications, not independent benchmarks.
 

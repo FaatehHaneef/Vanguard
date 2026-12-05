@@ -25,7 +25,7 @@ How each point of the instructor's feedback on the proposal is met, and every ch
 ## 2. What was evaluated and how
 
 - **Agent:** the simulated-user loop with up to 4 actions per model call, at most 12 steps per run unless stated, on Gemini `gemini-3.6-flash` (A3) and `gemini-3.5-flash-lite` and `openai/gpt-oss-120b` through Groq (A4), all on free tiers.
-- **Personas:** Knock (keyboard-only, L1) and Cog (unrestricted control) are the evaluated personas. Echo (screen reader), Iris (magnifier) and Wren (first-time visitor) are preview personas: their results are reported but marked "not validated".
+- **Personas:** Knock (keyboard-only, L1) and Cog (unrestricted control) are evaluated in the most depth. Echo (screen reader), Iris (magnifier) and Wren (first-time visitor) were preview personas during most of this evaluation (limits described, not enforced) and became full personas on 5 December 2026, after live checks on the deployed system (`docs/results/personas.md`): the gate and bounded perception now enforce their limits, but their labelled sets are smaller.
 - **Sites:** the team's test sites (Tallowmere, Willowbrook, Northgate, Riverside, and others), each with planted barriers and honeytokens described in its `MANIFEST.md`. They were built by the team, so results are indications, not independent benchmarks.
 - **Design:** within one comparison only one condition changes (persona, enforcement method, model or site version); everything else is fixed. Each condition has 3 runs, and proportions carry 95% Wilson intervals. The control Cog is scored as if Knock's limits applied, which gives a reference rate of how often an unconstrained agent would break them.
 - **Leakage and metrics** are decided by code (the checker shares its rules with the gate); no model counts, scores or judges leakage.
@@ -141,7 +141,7 @@ The personas behave differently from each other, but repeated runs of one person
 |---|---|---|---|
 | Bundle 1 (A3, `data/labelling/a3`) | 60 | hadi, ibrahim | kappa 1.00, checker vs agreed labels kappa 1.00. **Both labellers' A3 labels were made with Claude Code, as declared in `AI_USE.md`, so this is not agreement between people.** |
 | Bundle 2 (`data/labelling/a3-b2`) | 60 | hadi, ibrahim (each their own judgment) | kappa 1.00 (60 of 60 agreed); checker vs agreed labels: kappa 1.00, precision 1.00, recall 1.00, false-positive rate 0.00 |
-| Bundle 3 (`data/labelling/a4-b3`, with preview personas and harder steps) | 60 | hadi, ibrahim (each their own judgment) | kappa 0.97 (59 of 60 agreed; the one difference is an Iris step whose view position cannot be told); checker vs agreed labels: kappa 0.93, precision 0.97, recall 0.97, false-positive rate 0.03 |
+| Bundle 3 (`data/labelling/a4-b3`, with Echo, Iris and Wren, then previews, and harder steps) | 60 | hadi, ibrahim (each their own judgment) | kappa 0.97 (59 of 60 agreed; the one difference is an Iris step whose view position cannot be told); checker vs agreed labels: kappa 0.93, precision 0.97, recall 0.97, false-positive rate 0.03 |
 
 Ibrahim's labels (PR #18): bundle 2, 30 yes (all L1) and 30 no; bundle 3, 31 yes (29 L1, 2 L3) and 29 no. Target (R3): kappa ≥ 0.6 between the checker and the agreed labels: met on both A4 sets. Over the 120 A4 steps the labellers' kappa is 0.98. Per persona (agreed A4 steps, `docs/results/labels.md`): Knock 44 steps and Cog 50, precision and recall 1.00; Echo 17 steps, 1.00; Iris 5 and Wren 3 steps, too few to judge. Reproduce with `python -m vanguard.cli labelling agreement --bundles data/labelling/a3 data/labelling/a3-b2 data/labelling/a4-b3 --ai-assisted a3`.
 
@@ -162,7 +162,7 @@ The brief asks for at least 100 labelled examples per main AI component, or a ju
 
 | Component | Labelled set | Size | Note |
 |---|---|---|---|
-| Leak checker | Steps judged by both labellers, alone (bundles 2 and 3) | **120** | Meets 100. Hard cases by design: about half refused or flagged, plus honeytokens and preview personas. Per persona: Cog 50, Knock 44, Echo 17, Iris 5, Wren 3 |
+| Leak checker | Steps judged by both labellers, alone (bundles 2 and 3) | **120** | Meets 100. Hard cases by design: about half refused or flagged, plus honeytokens and Echo, Iris and Wren (then previews). Per persona: Cog 50, Knock 44, Echo 17, Iris 5, Wren 3 |
 | Simulated user (agent) | Runs with a deterministic success check: four-method, twin, suite, model and deployed runs | **every run in `docs/results/`** | Every run is scored by code against its task's success check; nothing is labelled by hand |
 | Explanation generator | Explanations rated by two people (20 runs, 3 modes each) | **60** | Below 100; see below |
 | Verifier | Labelled steps the verifier actually judged | **11** | Below 100; see below |
@@ -171,7 +171,7 @@ The brief asks for at least 100 labelled examples per main AI component, or a ju
 **Why two sets are smaller.**
 - **Explanations (60).** Each item needs both people to read a full run record and three versions of its explanation, so 60 items is about 120 readings per person. The design is balanced (every run in every mode), which is what the comparison needs, and the result is not close: mean correctness 3.00 for the template against 1.50 and 1.57 for model text, with the raters agreeing on correctness at kappa 0.69. More items would narrow the interval but not change the decision to keep the template as the default.
 - **Verifier (11).** The verifier only runs when it is the chosen method, so few of the human-labelled steps come from verifier runs; it judged 45 steps in all, 11 of them labelled. Its recall is already far too low to be useful (it let 5 of 6 labelled leaks through), and the gate, which is deterministic, removes every leak. The verifier is the method we evaluated and rejected; more labels would refine its numbers, not the choice.
-- **Per persona.** Only Cog and Knock are evaluated personas, and the three preview personas are marked "not validated" in the product for exactly this reason.
+- **Per persona.** Cog and Knock have the most labelled steps. Echo, Iris and Wren have 17, 5 and 3; they were previews (marked "not validated") for exactly this reason until 5 December, when they became full personas on the strength of enforcement in code and live checks (`personas.md`), not of a larger labelled set.
 
 ## 5. Performance and cost
 
@@ -231,7 +231,7 @@ Failing runs are grouped by primary cause by code (`vanguard.failures`, `GET /ba
 - Three runs per condition give wide intervals (21% to 100% for 3 of 3); differences are directions, not precise sizes.
 - The test sites were built by the team to a written specification, and most results come from one or two tasks per comparison.
 - The A3 labelled set was labelled with an AI tool on both sides, so its agreement is not human agreement; human agreement comes from the A4 sets (kappa 1.00 and 0.97).
-- Of the preview personas, Echo is now validated on 17 agreed steps; Iris (5) and Wren (3) have too few labelled steps.
+- Echo has 17 agreed labelled steps, Iris 5 and Wren 3: their limits are enforced, but the checker's accuracy on them rests on few labels.
 - Every result used free tiers, so latency reflects the providers' load on the day.
 - Simulated users do not establish accessibility compliance or represent the experience of real people with disabilities.
 

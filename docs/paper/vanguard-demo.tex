@@ -102,9 +102,12 @@ the agent why, and the agent continues by keyboard.}
 \textbf{Personas and limits.} A persona bundles limits of three kinds, each detected
 differently: an \emph{action} limit (L1, no pointer), \emph{perception} limits (L2,
 accessibility tree only; L3, a 400\% magnified view) and a \emph{knowledge} limit (L4, a
-first-time visitor). Knock (keyboard-only) and Cog (unrestricted, the control) are fully
-evaluated; Echo (screen reader), Iris (magnifier) and Wren (first-time visitor) run as
-preview personas.
+first-time visitor). All five personas have their limits enforced: the gate refuses forbidden
+actions and unknown addresses, and for Echo (screen reader) and Iris (magnifier) bounded
+perception enforces the perception limit. Knock (keyboard-only) and Cog (unrestricted, the
+control) are evaluated in the most depth; Echo, Iris and Wren (first-time visitor) ran as
+previews during most of the evaluation and were made full after live checks on the deployed
+system.
 
 \begin{figure*}[t]
 \centering
@@ -238,11 +241,11 @@ since the same persona succeeds without enforcement.
 \textbf{Leak checker and verifier against people.} Two team members labelled sampled steps
 independently, without the checker's output. A first bundle of 60 steps was labelled with an
 AI tool's help, so its agreement is not counted as human agreement. Bundles 2 and 3, 120 harder
-steps (about half refused or flagged, plus the preview personas and honeytokens), were labelled
+steps (about half refused or flagged, plus Echo, Iris, Wren and honeytokens), were labelled
 by the two people themselves: they agreed with $\kappa=1.00$ and $0.97$ (0.98 overall); their one
 disagreement is a magnifier step whose view position cannot be told. Against the agreed labels
 the checker reached precision and recall of 1.00 on bundle 2 and 0.97 on bundle 3, with a
-false-positive rate of 0.03; its few errors fall on the preview personas. The verifier, on the
+false-positive rate of 0.03; its few errors fall on Echo, Iris and Wren. The verifier, on the
 11 labelled steps it judged, had precision 1.00 but recall 0.17: it refused 1 of 6 leaks.
 
 \textbf{Task-level results, realism and diversity.} A suite of tasks by scenario (search,
@@ -352,8 +355,9 @@ failures of the simulation, not of the website.
 
 Some plans from the proposal changed. The local open model was replaced by the same open model
 served through Groq, for lack of a GPU; a fine-tuned enforcement model, an ownership check for
-testing outside sites, and PDF and e-mail reports were not built; the preview personas were not
-labelled enough to be validated. Every change and its reason is recorded with the product.
+testing outside sites, and PDF and e-mail reports were not built; Echo, Iris and Wren have
+fewer labelled steps (17, 5 and 3) than Knock and Cog. Every change and its reason is recorded
+with the product.
 
 \section{Conclusion}
 Vanguard treats a simulated user's limits as a specification that code enforces and audits,
