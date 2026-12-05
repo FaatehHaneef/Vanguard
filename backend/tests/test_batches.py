@@ -48,7 +48,20 @@ def test_batch_runs_every_group_and_resumes(setup):
     assert len(store.list_runs(req.batch_id)) == 8  # nothing repeated
 
 
-def test_preview_personas_only_get_prompt_only_groups(setup):
+def test_preview_personas_only_get_prompt_only_groups(setup, monkeypatch):
+    # No built-in persona is a preview any more; a custom one from the studio can be.
+    from vanguard import catalog
+    from vanguard.contracts import PersonaStatus
+
+    real = catalog.persona
+
+    def persona(persona_id):
+        spec = real(persona_id)
+        if persona_id == "screen-reader":
+            return spec.model_copy(update={"status": PersonaStatus.PREVIEW})
+        return spec
+
+    monkeypatch.setattr(catalog, "persona", persona)
     settings, store = setup
     req = batch.prepare(request(persona_ids=["screen-reader", "keyboard-only"]), settings)
     groups = batch.targets_for(req)

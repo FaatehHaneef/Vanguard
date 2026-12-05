@@ -36,7 +36,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from vanguard import catalog
-from vanguard.contracts import PersonaStatus
 from vanguard.explain import NUMBER
 from vanguard.metrics.stats import wilson_interval
 
@@ -216,8 +215,16 @@ def parse_text(text: str) -> dict:
     return {"headline": headline, "story": "\n\n".join(rest), "notes": notes}
 
 
-def persona_named(text: str) -> dict | None:
-    """The persona block for the one catalog persona whose name the text uses, if exactly one."""
+# Which built-in personas were validated ("full") when the blind explanation sample was
+# made (CP-EX, 1 December 2026). Echo, Iris and Wren became full later (5 December); the
+# sample's texts were written while they were previews, so they are judged by the status
+# they had then, which keeps the published hallucination results reproducible.
+VALIDATED_AT_SAMPLE = frozenset({"keyboard-only", "unrestricted"})
+
+
+def persona_named(text: str, validated: frozenset[str] = VALIDATED_AT_SAMPLE) -> dict | None:
+    """The persona block for the one catalog persona whose name the text uses, if exactly one.
+    `validated` is the set of persona ids that counted as validated when the text was written."""
     found = [
         spec
         for spec in catalog.personas().values()
@@ -229,7 +236,7 @@ def persona_named(text: str) -> dict | None:
     return {
         "name": spec.name,
         "standsFor": spec.represents,
-        "validated": spec.status is PersonaStatus.FULL,
+        "validated": spec.id in validated,
     }
 
 

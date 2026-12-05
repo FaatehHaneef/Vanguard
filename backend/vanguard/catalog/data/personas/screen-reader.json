@@ -3,7 +3,7 @@
   "name": "Echo",
   "character": "echo",
   "represents": "A shopper who uses a screen reader",
-  "status": "preview",
+  "status": "full",
   "limits": ["L1", "L2"],
   "perception": "accessibility_tree",
   "tool_groups": ["keyboard", "screen_reader", "navigation", "control"],

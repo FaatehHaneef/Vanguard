@@ -109,7 +109,23 @@ def test_status_is_full_only_for_a_validated_bundle(client):
         "magnification": 4,
         "tool_groups": ["pointer", "keyboard", "magnifier", "navigation", "control"],
     }
-    assert client.post("/studio/personas", json=magnified).json()["status"] == "preview"
+    # Exactly Iris's bundle: full, like Iris.
+    assert client.post("/studio/personas", json=magnified).json()["status"] == "full"
+    # A magnification no built-in persona uses: preview.
+    other_zoom = {**magnified, "name": "Zoomer", "magnification": 2}
+    assert client.post("/studio/personas", json=other_zoom).json()["status"] == "preview"
+
+
+def test_a_preview_persona_cannot_use_the_gate(client):
+    preview = client.post(
+        "/studio/personas", json={**PERSONA, "name": "Halfway", "limits": ["L1", "L2"]}
+    ).json()
+    assert preview["status"] == "preview"
+    body = {"site_id": "tallowmere", "task_id": "buy-one", "persona_id": preview["id"],
+            "enforcement": ["gate"], "provider": "fake"}  # fmt: skip
+    assert client.post("/runs", json=body).status_code == 422
+    body["enforcement"] = ["bounded_perception"]
+    assert client.post("/runs", json=body).status_code == 202
 
 
 def test_persona_validation_errors(client):

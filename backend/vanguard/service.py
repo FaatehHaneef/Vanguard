@@ -6,7 +6,13 @@ Docker Compose takes this over when runs move to a queue.
 
 from vanguard import catalog, origins
 from vanguard.agent import run_once
-from vanguard.contracts import EnforcementOption, PersonaStatus, RunConfig, RunSummary
+from vanguard.contracts import (
+    EnforcementOption,
+    PerceptionMode,
+    PersonaStatus,
+    RunConfig,
+    RunSummary,
+)
 from vanguard.executor import Executor, FakeExecutor
 from vanguard.providers import make_provider
 from vanguard.settings import Settings
@@ -22,6 +28,21 @@ class RunRejected(ValueError):
 PREVIEW_OPTIONS = {EnforcementOption.PROMPT_ONLY, EnforcementOption.BOUNDED_PERCEPTION}
 
 
+def bounds_perception(config: RunConfig) -> bool:
+    """Whether the run's observations are bounded to what the persona's user perceives.
+
+    Always with bounded perception (option 3). With the gate too, for personas whose limit
+    is a perception limit (the screen-reader and magnifier users): the gate enforces
+    actions, and for them bounded perception is what enforces the limit itself, so a
+    gated run would otherwise leave their main limit unenforced."""
+    if EnforcementOption.BOUNDED_PERCEPTION in config.enforcement:
+        return True
+    if EnforcementOption.GATE not in config.enforcement:
+        return False
+    perception = catalog.persona(config.persona_id).perception
+    return perception in (PerceptionMode.ACCESSIBILITY_TREE, PerceptionMode.MAGNIFIED)
+
+
 def make_executor(
     settings: Settings, config: RunConfig | None = None, run_id: str | None = None
 ) -> Executor:
@@ -35,9 +56,7 @@ def make_executor(
             settings,
             live_path=live.frame_path(settings, run_id) if run_id and settings.live_view else None,
             conditions=config.conditions if config else None,
-            bounded_perception=bool(
-                config and EnforcementOption.BOUNDED_PERCEPTION in config.enforcement
-            ),
+            bounded_perception=bool(config and bounds_perception(config)),
         )
     raise RunRejected(f"Unknown executor {settings.executor!r}")
 
