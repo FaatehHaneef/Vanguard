@@ -110,3 +110,13 @@ def test_press_repeat_is_one_call_and_still_keyboard(store):  # noqa: F811
     )
     first = store.steps(many.id)[0]
     assert [e.type for e in first.events] == ["keydown"] * 3 and first.gate.allowed
+
+
+def test_the_history_says_when_an_action_changed_nothing(store):
+    from vanguard.agent.prompts import user_prompt
+
+    script = [Action(tool="press", key="Escape")] * 3
+    summary = run(store, "keyboard-only", [EnforcementOption.GATE], script, stuck_after=3)
+    steps = store.steps(summary.id)
+    prompt = user_prompt(TASK, steps, steps[-1].observation)
+    assert prompt.count("done, but nothing you perceive changed") == len(steps)
