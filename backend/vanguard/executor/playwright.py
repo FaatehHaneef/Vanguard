@@ -98,6 +98,10 @@ SETTLE_MS = 400
 IDLE_TIMEOUT_MS = 2500
 NAVIGATION_MS = 8000
 MAX_OBSERVATION_CHARS = 9000
+# Ends every full-view observation that fits: the full view is the whole page.
+WHOLE_PAGE_NOTE = (
+    "\n(This is the whole page, top to bottom: scrolling will not show anything more.)"
+)
 
 DEFAULT_ZOOM = 4.0
 
@@ -337,7 +341,17 @@ class PlaywrightExecutor:
         if self._perception is PerceptionMode.ACCESSIBILITY_TREE and self._reader is not None:
             await self._reader.refresh()
             content = self._reader.render(data["title"])
-        if len(content) > MAX_OBSERVATION_CHARS:
+        if self._perception is PerceptionMode.FULL:
+            # The full view lists the whole page whatever the scroll position, so say so:
+            # otherwise the model scrolls "to see more" and nothing ever changes.
+            if len(content) > MAX_OBSERVATION_CHARS:
+                content = (
+                    content[:MAX_OBSERVATION_CHARS]
+                    + "\n(the page is longer; the rest is not listed)"
+                )
+            else:
+                content += WHOLE_PAGE_NOTE
+        elif len(content) > MAX_OBSERVATION_CHARS:
             content = content[:MAX_OBSERVATION_CHARS] + "\n(page continues; scroll to see more)"
 
         screenshot = None
@@ -376,7 +390,8 @@ class PlaywrightExecutor:
         header = (
             f"Magnified view at {self._zoom * 100:.0f}%: you see the region from x={window.x:.0f},"
             f" y={window.y:.0f}, {window.width:.0f} by {window.height:.0f} CSS pixels, of a page"
-            f" {width:.0f} by {height:.0f}. Use pan to see other parts."
+            f" {width:.0f} by {height:.0f}. Use pan to see other parts, or press Tab and"
+            " pan_to_focus to bring the next control into view."
         )
         body = shown or ["(nothing here but empty space)"]
         focus = data["focus"]
