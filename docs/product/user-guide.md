@@ -13,7 +13,7 @@ The API is described in `docs/product/api.md`, and what each feature must do is 
 
 | Word | Meaning |
 |---|---|
-| **Persona** (character) | A simulated user built from limits:<br>• **Knock** has no pointer (L1).<br>• **Echo** uses a screen reader: no pointer and the accessibility tree only (L1 and L2).<br>• **Iris** sees a magnified view (L3).<br>• **Wren** is a first-time visitor (L4).<br>• **Cog** is the unrestricted control, with no limits.<br>Knock and Cog are full personas. Echo, Iris and Wren are previews: their limits are only described to the model, and their results are marked "not validated". |
+| **Persona** (character) | A simulated user built from limits:<br>• **Knock** has no pointer (L1).<br>• **Echo** uses a screen reader: no pointer and the accessibility tree only (L1 and L2).<br>• **Iris** sees a magnified view (L3).<br>• **Wren** is a first-time visitor (L4).<br>• **Cog** is the unrestricted control, with no limits.<br>All five are full personas: their limits are enforced (the gate, and bounded perception for Echo and Iris). Knock and Cog are evaluated in the most depth. |
 | **Limit** | Something the person cannot do or know:<br>• L1, no mouse or touch;<br>• L2, only what a screen reader announces;<br>• L3, only the magnified part of the screen;<br>• L4, nothing about the site not yet seen on it. |
 | **Leak** | A step where the simulated user broke a limit, for example a click by a keyboard-only persona. **Attempted** means the action was proposed and refused; **executed** means it reached the page. |
 | **Enforcement method** | How the limits are kept:<br>• **Prompt only**: the limits are described to the model, the baseline.<br>• **Gate**: code refuses forbidden actions.<br>• **Bounded perception**: the model sees only what the person could.<br>• **Verifier**: a second model call checks each action. |
@@ -30,7 +30,7 @@ The API is described in `docs/product/api.md`, and what each feature must do is 
    - **Compare**: every persona runs both prompt-only and with the gate, side by side;
    - **Prompt only**, **Gate**, **Bounded perception** or **Verifier**.
 
-   Preview personas always run prompt-only, whatever you choose; the page says so.
+   All five built-in personas run with every method. A custom persona from the studio that does not match a built-in bundle exactly is a preview: it runs prompt-only or with bounded perception only, and the page says so.
 6. **Any conditions?** (Optional.) Choose **On a phone** (390 by 844, touch) or **On a slow connection** (about 3G).
 7. **Runs.** Choose how many runs each persona and method gets. The total is shown. Every run uses model calls, so keep it small on a free-tier key.
 8. Choose **Start the trial**. Vanguard opens the trial page and runs the trial's runs one at a time.
