@@ -2,7 +2,9 @@
 
 from vanguard.contracts import Observation, PersonaSpec, StepRecord, Task
 
-PROMPT_VERSION = "agent-v0.2"  # v0.2: several actions per call
+PROMPT_VERSION = (
+    "agent-v0.3"  # v0.2: several actions per call; v0.3: the full view says it is the whole page
+)
 HISTORY_STEPS = 8
 
 SYSTEM = """You are simulating a real person using a website, for usability and accessibility testing.

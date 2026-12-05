@@ -80,6 +80,10 @@ class Settings(BaseSettings):
         return self.price_in_per_mtok, self.price_out_per_mtok
 
     max_steps_per_run: int = 15
+    # Screen-reader and magnifier users need more actions for the same task (in A11y-CUA,
+    # blind and low-vision users took about 2.3 times as long), so runs whose perception
+    # is bounded to theirs get a larger budget.
+    max_steps_bounded_perception: int = 25
     # The model may return up to this many actions in one call (tool calls in order).
     # Each is gated and recorded as its own step; 1 restores one action per call.
     actions_per_call: int = 4

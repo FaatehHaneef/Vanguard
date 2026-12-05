@@ -138,7 +138,9 @@ MAX_CONSECUTIVE_ERRORS = 3
 
 def worst_case_calls(config: RunConfig, settings) -> int:
     """Most model calls one run can make: one per step, twice with the verifier."""
-    steps = config.max_steps or settings.max_steps_per_run
+    from vanguard.service import max_steps
+
+    steps = max_steps(config, settings)
     return steps * (2 if EnforcementOption.VERIFIER in config.enforcement else 1)
 
 

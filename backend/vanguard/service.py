@@ -43,6 +43,19 @@ def bounds_perception(config: RunConfig) -> bool:
     return perception in (PerceptionMode.ACCESSIBILITY_TREE, PerceptionMode.MAGNIFIED)
 
 
+def max_steps(config: RunConfig, settings: Settings) -> int:
+    """The run's step limit: its own, else the larger budget when perception is bounded to
+    a screen-reader or magnifier user's, else the default."""
+    if config.max_steps:
+        return config.max_steps
+    if bounds_perception(config) and catalog.persona(config.persona_id).perception in (
+        PerceptionMode.ACCESSIBILITY_TREE,
+        PerceptionMode.MAGNIFIED,
+    ):
+        return settings.max_steps_bounded_perception
+    return settings.max_steps_per_run
+
+
 def make_executor(
     settings: Settings, config: RunConfig | None = None, run_id: str | None = None
 ) -> Executor:
@@ -120,7 +133,7 @@ async def execute(
         make_executor(settings, config, run_id),
         store,
         allowed_origins=origins.allowed_origins(settings),
-        max_steps=config.max_steps or settings.max_steps_per_run,
+        max_steps=max_steps(config, settings),
         stuck_after=settings.stuck_after_steps,
         give_up_after_refusals=settings.give_up_after_refusals,
     )
