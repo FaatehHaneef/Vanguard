@@ -28,7 +28,7 @@
   --color-line: #d9cbb0;
 
   --font-sans: var(--font-body);
-  --font-display: var(--font-pixel);
+  --font-display: var(--font-digits), var(--font-pixel);
 }
 
 html {
@@ -79,7 +79,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-weight: 700;
   color: #1b1f3b;
   background: #ffb347;
@@ -118,7 +118,7 @@ body {
 }
 .stamp {
   display: inline-block;
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -179,7 +179,7 @@ body {
 
 /* Vanguard: marks personas whose limits are described to the model but not yet enforced. */
 .preview-badge {
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-size: 0.7rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -196,7 +196,7 @@ body {
 
 /* Leakage verdicts on a step: decided by the backend's checker, never by a model. */
 .leak-badge {
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -218,7 +218,7 @@ body {
   gap: 0.4rem;
   padding: 0.1rem 0.5rem;
   border-radius: 0.25rem;
-  font-family: var(--font-pixel);
+  font-family: var(--font-digits), var(--font-pixel);
   font-size: 0.8rem;
   text-transform: uppercase;
   color: var(--color-night);
@@ -325,7 +325,7 @@ body {
   flex: none;
   width: 2.25rem;
   height: 2.25rem;
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-weight: 700;
   font-size: 1.1rem;
   color: #12152a;
@@ -341,7 +341,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-weight: 700;
   color: #f3e9d2;
   background: #12152a;
@@ -412,7 +412,7 @@ body {
 }
 .stepper button {
   width: 2.75rem;
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-size: 1.4rem;
   font-weight: 700;
   color: #f3e9d2;
@@ -432,7 +432,7 @@ body {
   display: grid;
   place-items: center;
   min-width: 3.5rem;
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-size: 1.5rem;
   font-weight: 700;
   color: #ffb347;
@@ -445,7 +445,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.06em;
@@ -492,14 +492,14 @@ body {
   padding: 0.7rem 0.9rem;
 }
 .stat dt {
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #8fa3bf;
 }
 .stat dd {
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-size: 1.8rem;
   font-weight: 700;
   line-height: 1.1;
@@ -529,7 +529,7 @@ body {
   text-align: left;
 }
 .data-table thead th {
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-digits), var(--font-pixel), monospace;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
