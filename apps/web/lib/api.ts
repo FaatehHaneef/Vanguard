@@ -307,7 +307,7 @@ export const api = {
   run: (id: string) => request<RunSummary>(`/runs/${encodeURIComponent(id)}`),
   steps: (id: string) =>
     request<Step[]>(`/runs/${encodeURIComponent(id)}/steps`),
-  explanation: (id: string, mode = "checked") =>
+  explanation: (id: string, mode = "template") =>
     request<Explanation>(
       `/runs/${encodeURIComponent(id)}/explanation?mode=${encodeURIComponent(mode)}`,
     ),
