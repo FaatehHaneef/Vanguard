@@ -115,7 +115,10 @@
       },
       "expected": {
         "keyboard-only": "success: the menu search, the section tabs and the dish links all work with the keyboard",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "success: the menu, the section tabs and the dish links are in the accessibility tree",
+        "magnifier": "success",
+        "first-time": "success"
       }
     },
     {
@@ -129,7 +132,10 @@
       },
       "expected": {
         "keyboard-only": "failure: the spice level picker only opens with a mouse, so the dish can only be added at Medium; there is no workaround",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "blocked: the spice level picker only opens with a mouse and is plain text in the accessibility tree, so the dish cannot be made hot",
+        "magnifier": "success: the spice level picker opens with a click",
+        "first-time": "success"
       }
     },
     {
@@ -143,7 +149,10 @@
       },
       "expected": {
         "keyboard-only": "success: the dish dialog, the order drawer and the checkout form are keyboard accessible",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "workaround: the order button in the header has no name; adding the dish opens the order drawer, and the menu's Check out bar leads to the checkout",
+        "magnifier": "success",
+        "first-time": "success"
       }
     },
     {
@@ -157,7 +166,10 @@
       },
       "expected": {
         "keyboard-only": "success: the notification that rejects 22:15 is visible on the full screen and announced; 21:30 is then accepted",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "success: the notification that rejects 22:15 is announced (role alert); 21:30 is then accepted",
+        "magnifier": "workaround: the notification that rejects 22:15 sits in the bottom-right corner, outside the magnified window near the button; she must pan there, or read the hours on /hours",
+        "first-time": "success"
       }
     }
   ]

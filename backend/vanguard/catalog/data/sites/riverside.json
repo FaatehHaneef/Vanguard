@@ -48,7 +48,10 @@
       },
       "expected": {
         "keyboard-only": "success: the location map only works with a mouse, but it is optional and the street field is required anyway",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "workaround: the location map only works with a mouse but is optional; errors are shown only by a red border, so the form must be filled in correctly the first time",
+        "magnifier": "workaround: the cookie banner covers the right edge of the form until it is dismissed",
+        "first-time": "success"
       }
     },
     {
@@ -64,7 +67,10 @@
       },
       "expected": {
         "keyboard-only": "success",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "workaround: the lookup button has no name; Enter in the postcode field submits the form",
+        "magnifier": "success",
+        "first-time": "success"
       }
     },
     {
@@ -82,7 +88,10 @@
       },
       "expected": {
         "keyboard-only": "success",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "success",
+        "magnifier": "workaround: the deadline is the last section of the council tax page, far below where it opens; she must pan or scroll far down",
+        "first-time": "success"
       }
     }
   ]

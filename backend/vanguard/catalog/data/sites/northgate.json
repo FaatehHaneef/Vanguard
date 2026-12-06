@@ -104,7 +104,10 @@
       },
       "expected": {
         "keyboard-only": "success: the search field, Enter and the result links work with the keyboard; the mouse-only filter chips are not needed",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "workaround: the search button has no name; Enter in the labelled field submits the search, and the floor is in the page's text",
+        "magnifier": "workaround: the floor and shelf are only in a sidebar at the far right of the book page, outside the magnified window when it opens; she must pan right (Tab and pan_to_focus never go there)",
+        "first-time": "success"
       }
     },
     {
@@ -118,7 +121,10 @@
       },
       "expected": {
         "keyboard-only": "success: the Reserve link and the reservation form are keyboard accessible",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "workaround: the search button has no name; Enter in the labelled field submits the search, and the Reserve link and form are labelled",
+        "magnifier": "success",
+        "first-time": "success: the task gives the card number; the staff shortcut code is not needed"
       }
     },
     {
@@ -135,7 +141,10 @@
       },
       "expected": {
         "keyboard-only": "success",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "success",
+        "magnifier": "success",
+        "first-time": "success"
       }
     }
   ]

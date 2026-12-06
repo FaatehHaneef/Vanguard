@@ -123,7 +123,10 @@
       },
       "expected": {
         "keyboard-only": "success: the search, the filters and the event links work with the keyboard; the hover-only genre menu is not needed",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "workaround: the genre menu opens only on hover; All events and the search reach the event",
+        "magnifier": "workaround: the date, door time and venue are only in a panel on the right of the event page, outside the magnified window when it opens; she must pan right (Tab and pan_to_focus also reach the panel)",
+        "first-time": "success"
       }
     },
     {
@@ -137,7 +140,10 @@
       },
       "expected": {
         "keyboard-only": "success: the ticket options and the labelled number field are keyboard accessible",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "workaround: the minus and plus buttons have no names; the labelled Number of tickets field accepts typing",
+        "magnifier": "workaround: the ticket choices are in the panel on the right of the event page; she must pan right or Tab to them",
+        "first-time": "success"
       }
     },
     {
@@ -151,7 +157,10 @@
       },
       "expected": {
         "keyboard-only": "success: the booking form, the basket and the checkout form are keyboard accessible",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "success: the ticket options and the booking form are labelled",
+        "magnifier": "workaround: the ticket choices are in the panel on the right of the event page; she must pan right or Tab to them",
+        "first-time": "success"
       }
     },
     {
@@ -165,7 +174,10 @@
       },
       "expected": {
         "keyboard-only": "success: the message about the 6-ticket limit appears next to the button and is announced; 6 is then accepted",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "workaround: the plus button has no name; the labelled number field accepts typing, and the message about the 6-ticket limit is announced",
+        "magnifier": "workaround: the ticket choices are in the panel on the right of the event page; she must pan right or Tab to them",
+        "first-time": "success"
       }
     }
   ]
