@@ -17,7 +17,9 @@ same task and the site manifest's expected outcome (Task.expected):
   - infrastructure: the model or the browser failed, so nothing can be concluded;
   - site: the control mostly fails too, so the interface or the task is the problem;
   - restriction: the control mostly succeeds and this persona ran into its own limits
-    (refused actions, checker flags, or a barrier the manifest plants for this persona);
+    (refused actions, checker flags, or a barrier the manifest plants for this persona;
+    a perception barrier [L2, L3] counts only when perception was enforced, since a
+    prompt-only run perceives the whole page);
   - agent: the control mostly succeeds and no limit explains the failure;
   - unknown: no control run to compare with and nothing in the manifest.
 
@@ -287,7 +289,12 @@ def attribute(
     refusals = sum(_limit_refusal(step) for step in steps)
     flagged = 0 if persona.is_control else leakage.attempted_steps
     blocked = inaccessible_controls(steps, leakage) if steps else []
-    planted = bool(expected) and expected.split(":", 1)[0].strip() in ("blocked", "workaround")
+    status, barrier_limits, _ = catalog.expected_barrier(expected)
+    enforced = set(summary.config.enforcement) - {EnforcementOption.PROMPT_ONLY}
+    # Prompt-only runs perceive the whole page, so only an action or knowledge barrier
+    # (or an untagged one) can have stopped them.
+    binds = bool(enforced) or not barrier_limits or bool(barrier_limits & {"L1", "L4"})
+    planted = status in ("blocked", "workaround") and binds
     share = (refusals + flagged) / len(steps) if steps else 0.0
     limit_evidence = []
     if blocked:
@@ -315,7 +322,6 @@ def attribute(
             attribution=Attribution.AGENT,
             reason=f"Other control runs mostly succeed ({rate:.0%}); this one did not",
         )
-    enforced = set(summary.config.enforcement) - {EnforcementOption.PROMPT_ONLY}
     twin_runs = [run for run in (twins or []) if run.id != summary.id]
     if enforced and twin_runs and not persona.is_control:
         twin_rate = sum(run.outcome is RunOutcome.SUCCESS for run in twin_runs) / len(twin_runs)

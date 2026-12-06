@@ -52,7 +52,7 @@
       "expected": {
         "keyboard-only": "success: the Search link, the search field, Enter and the result links work with the keyboard; the hover-only topics menu is not needed",
         "unrestricted": "success",
-        "screen-reader": "workaround: the topics menu opens only on hover and its links are not in the accessibility tree; the search finds the story",
+        "screen-reader": "workaround [L1]: the topics menu opens only on hover and its links are not in the accessibility tree; the search finds the story",
         "magnifier": "success",
         "first-time": "success"
       }

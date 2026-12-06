@@ -68,8 +68,8 @@
       "expected": {
         "keyboard-only": "success: the recipe link, the labelled Add button and the Shopping list link work with the keyboard; the short-lived toast is not needed",
         "unrestricted": "success",
-        "screen-reader": "workaround: the heart buttons on the cards have no names; the recipe page's labelled Add button does the same",
-        "magnifier": "workaround: the confirmation toast appears far from the button and is gone before she pans there; the header's list count and the note under the button confirm it",
+        "screen-reader": "workaround [L2]: the heart buttons on the cards have no names; the recipe page's labelled Add button does the same",
+        "magnifier": "workaround [L3]: the confirmation toast appears far from the button and is gone before she pans there; the header's list count and the note under the button confirm it",
         "first-time": "success"
       }
     },
