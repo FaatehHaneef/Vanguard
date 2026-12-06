@@ -30,7 +30,29 @@ Updated after every step. A new session starts here, then reads `docs/tasks-A4.m
 - Auto-deploy on: repository secrets `DEPLOY_HOST` and `DEPLOY_SSH_KEY` (a separate `github-actions-deploy` key in the server's `authorized_keys`).
 - First deployed trial: keyboard-only, Tallowmere buy-one, gate, Gemini Flash-Lite. Live view worked; gate refused 1 click; step limit reached on the product page; 15 calls, p50 3.8 s, p95 5.6 s.
 
-## Checkpoint, 4 December 2026 (night): resume here
+## Checkpoint, 5 December 2026 (night): resume here
+**Everything is merged (PRs #27 to #34) and deployed.** The server reports prompt `agent-v0.4`. PRs #28 to #34 carried `[skip ci]` and were deployed by hand, to save GitHub Actions minutes.
+
+### Done
+- **Paper:** 5 pages, compiled with Tectonic; `docs/paper/vanguard-demo.pdf` is committed (#27). Feedback response, error analysis, dataset sizes, pitch PDF and AI declaration in the same PR.
+- **Favicon:** amber shield with a cursor cut out (#28). The option sheets were deleted.
+- **All five personas full** (#29): Gate enforces each one. Echo perceives only the screen-reader view and her clicks are refused; Iris sees only the magnified window; Wren's guessed addresses and unseen codes are refused.
+- **Fixes from real Gemini runs** (#30 to #33): refusals say how the persona can act; findings compare control runs of the same model provider only; 25 steps for screen-reader and magnifier users; the full view says it is the whole page; the history marks actions that changed nothing; a call stops before repeating one. All 13 problems and fixes are in `docs/results/personas.md` (#34).
+- **Checks:** scripted model, every persona × task on all 8 sites × method, 0 errors; then the 800 test runs were deleted (database backed up). 416 automated tests pass.
+
+### Demo notes
+- Best live refusal: **Echo + Gate on Willowbrook's call-back form** (2 clicks refused, then screen-reader commands, success in 16 steps).
+- Gemini 3.5 Flash-Lite may not try the mouse (nothing to refuse) and scrolls endlessly on Tallowmere `cheapest`. If a run looks wrong, switch the model to Groq (answered `cheapest` in 1 step).
+- Gemini quota resets at about 13:00 Pakistan time.
+
+### Next
+1. Retry Iris + Gate on Northgate Sunday hours (two HTTP 429s at the same step; unconfirmed).
+2. Team: manual runs of all five characters on the live site; plan and rehearse the demo with two failure cases.
+3. Submission: instructor access to the repository, self-evaluation form, upload what the brief asks.
+4. Optional: a run on an external site we did not build (W3C's BAD demo site), if model calls allow.
+5. Stop the Azure VM after the evaluation period (about US$2 a day).
+
+## Checkpoint, 4 December 2026 (night)
 **All deployed runs are done and every number is filled.** PR #26 (`docs`) holds the work; after it merges, `main` has everything and the server redeploys itself.
 
 **GitHub Actions minutes are almost used up.** CI skips docs-only changes (`.github/workflows/ci.yml`, `paths-ignore`). Push rarely; never push just to test.
@@ -42,13 +64,6 @@ Updated after every step. A new session starts here, then reads `docs/tasks-A4.m
 - **Functional tests:** 376 of 376 (cost fixes merged: per-model prices, `VANGUARD_MODEL_PRICES`; the server's `.env` sets the Groq price).
 - **Pricing:** `docs/product/pricing.md`, `backend/scripts/cost_model.py`; plans and the US$25,000 ask are in the pitch.
 - **Scripts:** `backend/scripts/deployed_stats.py` (now measures latency over every model call of the deployed batches), `resume_deployed_batches.py`, `check_keys.py`.
-
-### Next
-1. Compile the paper on Overleaf; add the PDF to `docs/paper/`.
-2. Team: manual runs of all five characters on the live site; plan and rehearse the demo with two failure cases.
-3. Submission: instructor access to the repository, self-evaluation form, upload what the brief asks.
-4. Optional: a run on an external site we did not build (W3C's BAD demo site), if model calls allow.
-5. Stop the Azure VM after the evaluation period (about US$2 a day).
 
 ### Waiting on teammates
 - Nothing.
