@@ -11,7 +11,7 @@ Every number is final and regenerated from the merged data.
 
 ## 1. Summary
 
-- **Functional tests:** 376 of 376 automated test cases pass (248 test functions in 35 files), including 12 in a real Chromium and 116 prompt-injection cases.
+- **Functional tests:** 425 of 425 automated test cases pass (6 December 2026, after the manual-test fixes), including tests in a real Chromium and 116 prompt-injection cases. The per-file table in `results/functional-tests.md` is from the 3 December run (376 of 376).
 - **Enforcement:** on the same task, agent and model, only the code-enforced gate stopped every leak: 0 of 3 gated keyboard-only runs leaked, against 3 of 3 under prompt-only, bounded perception and the verifier. Task success was unchanged (3 of 3 for each method).
 - **Model and task dependence:** whether a prompt-only persona keeps its limit depends on the model and the task. On the Willowbrook comparison task Gemini 3.6 Flash clicked in every prompt-only run, Gemini 3.5 Flash-Lite and gpt-oss-120b in none; on the deployed tasks Flash-Lite clicked in 5 of 8. The gate gave 0 executed leaks with all three models, everywhere.
 - **Twin runs:** a planted barrier for magnifier users appeared only when the perception limit was enforced (3 of 3 successes with the full page, 0 of 3 with the magnified view).
