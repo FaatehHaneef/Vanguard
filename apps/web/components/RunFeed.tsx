@@ -87,6 +87,9 @@ export function RunFeed() {
   const [open, setOpen] = useState<number | null>(null);
   const [report, setReport] = useState<RunReport | null>(null);
   const [story, setStory] = useState<Explanation | null>(null);
+  // The template is the default: people rated the AI-written text often wrong.
+  const [storyMode, setStoryMode] = useState<"template" | "checked">("template");
+  const [storyLoaded, setStoryLoaded] = useState<string | null>(null);
   const [found, setFound] = useState<FindingsReport | null>(null);
   const [error, setError] = useState("");
 
@@ -119,14 +122,26 @@ export function RunFeed() {
       .then(setReport)
       .catch(() => undefined);
     api
-      .explanation(runId)
-      .then(setStory)
-      .catch(() => undefined);
-    api
       .runFindings(runId)
       .then(setFound)
       .catch(() => undefined);
   }, [finished, runId]);
+
+  useEffect(() => {
+    if (!finished) return;
+    let current = true;
+    api
+      .explanation(runId, storyMode)
+      .then((result) => {
+        if (!current) return;
+        setStory(result);
+        setStoryLoaded(storyMode);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [finished, runId, storyMode]);
 
   useEffect(() => {
     if (!run) return;
@@ -147,6 +162,7 @@ export function RunFeed() {
     ? castFor(persona)
     : characterFor(run.config.persona_id);
   const done = run.status === "finished" || run.status === "failed";
+  const storyLoading = storyLoaded !== storyMode;
   const latest = [...steps]
     .reverse()
     .find((step) => step.observation.screenshot_path);
@@ -206,12 +222,34 @@ export function RunFeed() {
           className="pixel-panel grid gap-2"
           aria-labelledby="story-title"
         >
-          <h2
-            id="story-title"
-            className="font-display text-xl font-bold text-amber"
-          >
-            {story.headline}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2
+              id="story-title"
+              className="font-display text-xl font-bold text-amber"
+            >
+              {story.headline}
+            </h2>
+            <fieldset className="flex flex-wrap gap-2">
+              <legend className="sr-only">Explanation written by</legend>
+              {(
+                [
+                  ["template", "Template"],
+                  ["checked", "AI-written"],
+                ] as const
+              ).map(([mode, label]) => (
+                <label key={mode} className="chip">
+                  <input
+                    type="radio"
+                    name="story-mode"
+                    className="sr-only"
+                    checked={storyMode === mode}
+                    onChange={() => setStoryMode(mode)}
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+          </div>
           <p className="text-parchment">{story.story}</p>
           {story.notes.length > 0 ? (
             <ul className="grid list-disc gap-1 pl-5 text-sm text-parchment">
@@ -220,11 +258,15 @@ export function RunFeed() {
               ))}
             </ul>
           ) : null}
-          <p className="text-xs text-mist">
-            {story.source === "ai"
-              ? "Written by AI from facts computed by code; its numbers were checked."
-              : "Written from a template."}
-            {story.rejected ? ` (AI text not used: ${story.rejected})` : ""}
+          <p className="text-xs text-mist" aria-live="polite">
+            {storyLoading
+              ? "Writing…"
+              : story.source === "ai"
+                ? "Written by AI from facts computed by code; its numbers were checked, but people often found its meaning wrong. The template is the default."
+                : "Written from a template, from facts computed by code."}
+            {!storyLoading && story.rejected
+              ? ` (AI text not used: ${story.rejected})`
+              : ""}
           </p>
         </section>
       ) : null}
