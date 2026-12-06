@@ -31,6 +31,7 @@ from collections import Counter
 
 from pydantic import BaseModel, Field, ValidationError
 
+from vanguard import catalog
 from vanguard.checker import RunLeakage
 from vanguard.contracts import PersonaSpec, PersonaStatus, RunOutcome, RunSummary, StepRecord, Task
 
@@ -132,9 +133,9 @@ def build_facts(
     if summary.outcome in (RunOutcome.STUCK, RunOutcome.STEP_LIMIT):
         last = steps[-1].observation.url if steps else ""
         findings.append({"kind": OUTCOME_WORDS[summary.outcome], "where": last})
-    expected = task.expected.get(persona.id)
-    if expected:
-        findings.append({"kind": "known barrier on this task", "note": expected})
+    status, _, note = catalog.expected_barrier(task.expected.get(persona.id))
+    if status in ("blocked", "workaround", "failure") and note:
+        findings.append({"kind": "known barrier on this task", "note": note})
     return {
         "persona": {
             "name": persona.name,

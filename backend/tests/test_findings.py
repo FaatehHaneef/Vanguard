@@ -223,3 +223,25 @@ def test_a_refused_click_says_how_the_persona_can_act():
         decision = gate.decide(click("e1"), ctx)
         assert not decision.allowed and decision.rule == "H1"
         assert "cannot use a mouse" in decision.message and expected in decision.message
+
+
+def test_a_perception_barrier_counts_only_when_perception_is_enforced():
+    from vanguard import catalog
+    from vanguard.contracts import EnforcementOption
+
+    parsed = catalog.expected_barrier("workaround [L3]: far right")
+    assert parsed == ("workaround", {"L3"}, "far right")
+    assert catalog.expected_barrier("success") == ("success", set(), "")
+
+    def iris(enforcement):
+        summary = run("ng-find-floor", "magnifier", RunOutcome.STEP_LIMIT)
+        config = summary.config.model_copy(update={"enforcement": [enforcement]})
+        summary = summary.model_copy(update={"config": config})
+        control = controls("ng-find-floor", 2, 0)
+        return findings.attribute(summary, [step(0, TAB)], NO_LEAKS, failure("step_limit"), control)
+
+    # With her magnified view enforced, the far-right sidebar explains the failure.
+    gated = iris(EnforcementOption.GATE)
+    assert gated.attribution is Attribution.RESTRICTION and "far right" in gated.reason
+    # Prompt-only, she perceives the whole page: the sidebar cannot have stopped her.
+    assert iris(EnforcementOption.PROMPT_ONLY).attribution is Attribution.AGENT

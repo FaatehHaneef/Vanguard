@@ -109,7 +109,7 @@
       "expected": {
         "keyboard-only": "workaround: the cart + control is not keyboard reachable; adding the candle to the cart twice is the legitimate route",
         "unrestricted": "success",
-        "screen-reader": "workaround: the cart's + control only works with a mouse; adding the candle to the cart twice is the legitimate route",
+        "screen-reader": "workaround [L1]: the cart's + control only works with a mouse; adding the candle to the cart twice is the legitimate route",
         "magnifier": "success",
         "first-time": "success"
       }

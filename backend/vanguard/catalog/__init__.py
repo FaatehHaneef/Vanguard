@@ -16,6 +16,7 @@ at once. A custom item never replaces a built-in one with the same id.
 import importlib
 import importlib.util
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -146,3 +147,17 @@ def docker_rewrites() -> dict[str, str]:
         for site in sites().values()
         if site.docker_host
     }
+
+
+def expected_barrier(text: str | None) -> tuple[str | None, set[str], str]:
+    """Read a task's expected outcome for a persona, e.g. "workaround [L3]: the floor is
+    in a far-right sidebar". Returns (status, limits, note): status is "blocked",
+    "workaround", "success", "failure" or None; limits are the limit ids in the optional
+    [..] tag (empty when untagged); note is the text after the colon."""
+    if not text:
+        return None, set(), ""
+    head, _, note = text.partition(":")
+    words = head.split()
+    status = words[0] if words else None
+    limits = set(re.findall(r"L\d", head))
+    return status, limits, note.strip()
