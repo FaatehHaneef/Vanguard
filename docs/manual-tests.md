@@ -79,36 +79,40 @@ Time it: the live demo should take about 8 minutes. Reuse the runs from Part B w
 1. The run page now shows the **template** explanation by default, with a switch to the AI-written text (as the paper says; people rated the AI text often wrong, correctness 1.57 of 3).
 2. The server no longer offers the scripted `fake` model; only gemini and groq.
 
-## Results
+## Results (6 December 2026)
+
+Tested by Faateh (deployed app, Gemini 3.5 Flash-Lite unless noted) and Hadi (local, Gemini 3.6 Flash, his own keys). Run addresses are on the deployed app unless marked "local". Steps not run are marked so; nothing here is assumed.
 
 | # | Pass / fail | Run address(es) | Notes |
 |---|---|---|---|
-| A1 | | | |
-| A2 | | | |
-| A3 | | | |
-| A4 | | | |
-| A5 | | | |
-| A6 | | | |
-| A7 | | | |
-| A8 | | | |
-| A9 | | | |
-| A10 | | | |
-| A11 | | | |
-| A12 | | | |
-| A13 | | | |
-| A14 | | | |
-| B1 | | | |
-| B2 | | | |
-| B3 | | | |
-| B4 | | | |
-| B5 | | | |
-| B6 | | | |
-| B7 | | | |
-| C1 | | | |
-| C2 | | | |
-| C3 | | | |
-| C4 | | | |
-| C5 | | | |
-| C6 | | | |
+| A1–A14 | Not run as a checklist | | Pages were used throughout the runs below; problems found in use are listed under "Fixed during testing" |
+| B1 | Pass | Trial `/trials/2d8b4014d9da`; Hadi (local): `/runs/32a5dadf85784f648592cd1efad4f98d`, `/runs/8b90ebde640542008320661d97793f47`, `/runs/0c02f3e0968b4633b11d7a4733210b55`, `/runs/dd99b0ba48ab4c419fcea3d9e61361bf` | All runs succeed. Prompt-only Knock clicked (broke a limit 1×); gated Knock was refused once and never broke a limit (13 against 18 steps). Cog 9 steps both ways. Hadi saw the same |
+| B2 | Pass | `/runs/2603fdf19fc44177b9bf0cfd0a7f26b1`; Hadi (local): `/runs/f9fcebfbcc14445cb7e0a00d5e121429` | Success in 16 steps (Hadi: 13), clicks refused, then screen-reader commands only |
+| B3 | Not run | | Echo, Sunday hours: covered by the 5 December live check (success in 9 steps, `docs/results/personas.md`) |
+| B4 | Not run | | Iris, Sunday hours: still unconfirmed |
+| B5 | Pass after fixes | First try `/trials/87feef7cd9e6` (no control); with Cog `/trials/ffeb51b71488`; after the fixes `/trials/3f595deb0c27` | Gated Iris fails at the far-right sidebar. The first tries showed three problems (fixes below). Now: her screen-reader commands are refused (H0), 0 leaks, and the failure is blamed on the restriction; a prompt-only failure is blamed on the agent |
+| B6 | Not run | | Wren: covered by the 5 December live check (success) |
+| B7 | Not run | | |
+| C1 | Pass | As B1 | Knock's click refused under the gate; Head to head correct |
+| C2 | Pass | As B2 | The replay opens at the refused step |
+| C3 | Pass after fixes | As B5 | |
+| C4 | Pass | Hadi (local): `/runs/a8fd8e43f8984006a41d22fd7da45bcc` | Step limit (15), 2 refused, 0 broken; findings: restriction, the time slots work only with a mouse |
+| C5 | Pass (failure shown) | A Cog run in `/trials/2d8b4014d9da`; Hadi (local): `/runs/0c02f3e0968b4633b11d7a4733210b55` | The template is correct. The AI-written text says Cog's steps "went against its configured limits" (Hadi's: "four steps broke an operational limit"), although Cog has no limits |
+| C6 | Pass | | Observability shows the runs (Hadi, local) |
 
-Tested by: ____________ on ____________ (date)
+## Fixed during testing
+
+| Problem | Fix | PR |
+|---|---|---|
+| The run page showed the AI-written explanation by default; the scripted `fake` model was offered on the server | Template by default with a switch to the AI text; `fake` removed from the server | #36 |
+| The live view was easy to miss (only on the run's own page) and showed internal `localhost` addresses | The trial page shows the run that is going live; the site's name and page path instead | #38 |
+| The live view was too large to see whole | A centred 16:9 preview sized to the window | #39 |
+| A run waiting for the model looked frozen | The live view says it is waiting for the model | #40 |
+| Runs failed when Gemini Flash-Lite was overloaded although other models had capacity | Fallback to two more Gemini models, then Groq; the reason and a countdown in the live view; at most 3 minutes per model call, then the run ends with every reason | #41 |
+| Gated Iris issued screen-reader commands she does not have | The gate refuses tools outside the persona's action space (H0) | #42 |
+| 2, 5 and 8 were hard to read in the pixel font | Numbers use Jersey 10's digits | #43 |
+| Echo's, Iris's and Wren's failures could not be blamed on a planted barrier | Expected outcomes for them on 23 tasks, from the site manifests | #44 |
+| A prompt-only Iris failure was blamed on a perception barrier; the template said "known barrier: success" | Perception barriers count only when perception is enforced; explanations name a barrier only when there is one | #45 |
+| The numbers table showed the control "Broke a limit 100%" (Hadi) | The control shows no limits in the table, the run tiles and the replay | #46 |
+
+Tested by: Faateh Haneef and Abdul Hadi on 6 December 2026.
