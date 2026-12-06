@@ -12,6 +12,7 @@ import {
   type RunSummary,
   type Step,
 } from "@/lib/api";
+import { pagePath } from "@/lib/address";
 import { castFor, characterFor } from "@/lib/cast";
 import { FindingsPanel } from "./FindingsPanel";
 import { LiveView } from "./LiveView";
@@ -91,6 +92,7 @@ export function RunFeed() {
   const [storyMode, setStoryMode] = useState<"template" | "checked">("template");
   const [storyLoaded, setStoryLoaded] = useState<string | null>(null);
   const [found, setFound] = useState<FindingsReport | null>(null);
+  const [siteName, setSiteName] = useState<string | undefined>(undefined);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -142,6 +144,15 @@ export function RunFeed() {
       current = false;
     };
   }, [finished, runId, storyMode]);
+
+  const siteId = run?.config.site_id;
+  useEffect(() => {
+    if (!siteId) return;
+    api
+      .sites()
+      .then((all) => setSiteName(all.find((entry) => entry.id === siteId)?.name))
+      .catch(() => undefined);
+  }, [siteId]);
 
   useEffect(() => {
     if (!run) return;
@@ -212,6 +223,7 @@ export function RunFeed() {
           runId={run.id}
           characterId={character?.id ?? null}
           latest={steps[steps.length - 1] ?? latest}
+          siteName={siteName}
         />
       ) : (
         <TraceReplay runId={run.id} steps={steps} report={report} />
@@ -326,7 +338,7 @@ export function RunFeed() {
               {open === step.index ? (
                 <div className="mt-3 grid gap-2 text-sm">
                   <p className="text-mist">
-                    Perceived at {step.observation.url}:
+                    Perceived at {pagePath(step.observation.url)}:
                   </p>
                   <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-night p-2 text-parchment">
                     {step.observation.content}
