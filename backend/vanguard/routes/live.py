@@ -4,6 +4,7 @@ GET /runs/{id}/live/frame  the latest frame as one JPEG, or 404 when there is no
                            The run page fetches it several times a second.
 GET /runs/{id}/live        the same frames as an MJPEG stream (multipart/x-mixed-replace)
                            for other viewers; it ends when the run ends.
+GET /runs/{id}/live/status what the run is waiting for (busy model, fallback), if anything.
 """
 
 import asyncio
@@ -90,3 +91,10 @@ def live_frame(run_id: str, settings: Settings = Depends(get_settings)) -> Respo
     if data is None:
         raise HTTPException(404, "no live frame")
     return Response(data, media_type="image/jpeg", headers=NO_CACHE)
+
+
+@router.get("/runs/{run_id}/live/status")
+def live_status(run_id: str, settings: Settings = Depends(get_settings)) -> dict:
+    """What the run is waiting for, if anything: a busy model, a fallback to another
+    model, a rate limit; with when the wait gives up. All fields are null otherwise."""
+    return live.read_status(live.status_path(settings, run_id))

@@ -3,12 +3,23 @@
 The deployed app enables Gemini only. Local runs may enable others through
 VANGUARD_ENABLED_PROVIDERS: any OpenAI-compatible API (Ollama, LM Studio, Groq, OpenAI)
 is configured by name in VANGUARD_OPENAI_COMPATIBLE.
+
+Runs use make_run_provider: the chosen provider, then VANGUARD_FALLBACK_PROVIDERS, in a
+FallbackProvider that waits out busy models for at most VANGUARD_MODEL_WAIT_SECONDS.
 """
 
 from vanguard.settings import Settings
 
-from .base import JsonReply, ModelReply, ModelRequest, Provider, ProviderUnavailable
+from .base import (
+    JsonReply,
+    ModelReply,
+    ModelRequest,
+    Provider,
+    ProviderBusy,
+    ProviderUnavailable,
+)
 from .fake import ScriptedProvider
+from .fallback import FallbackProvider
 
 
 def _api_key(config: dict) -> str | list[str]:
@@ -36,13 +47,15 @@ def _api_key(config: dict) -> str | list[str]:
     return [key for key in (read(name) for name in names) if key]
 
 
-def make_provider(name: str, settings: Settings) -> Provider:
+def make_provider(name: str, settings: Settings, wait: bool = True) -> Provider:
+    """One provider. With wait=False it raises ProviderBusy instead of waiting out a
+    rate limit, for use in a fallback chain."""
     if name not in settings.enabled_providers:
         raise ProviderUnavailable(f"Provider {name!r} is not enabled in this deployment.")
     if name == "gemini":
         from .gemini import GeminiProvider
 
-        return GeminiProvider(settings.gemini_api_keys, settings.gemini_models)
+        return GeminiProvider(settings.gemini_api_keys, settings.gemini_models, wait=wait)
     if name == "fake":
         return ScriptedProvider()
     if name in settings.openai_compatible:
@@ -54,8 +67,24 @@ def make_provider(name: str, settings: Settings) -> Provider:
             base_url=config["base_url"],
             model=config["model"],
             api_key=_api_key(config),
+            wait=wait,
         )
     raise ProviderUnavailable(f"Provider {name!r} is not implemented yet.")
+
+
+def make_run_provider(name: str, settings: Settings) -> FallbackProvider:
+    """The provider a run uses: `name` first, then each enabled fallback that can be
+    built (a fallback with no key is left out). Busy members are passed over, and the
+    chain waits at most settings.model_wait_seconds per model call."""
+    chain = [make_provider(name, settings, wait=False)]
+    for other in settings.fallback_providers:
+        if other == name or other not in settings.enabled_providers:
+            continue
+        try:
+            chain.append(make_provider(other, settings, wait=False))
+        except ProviderUnavailable:
+            continue
+    return FallbackProvider(chain, max_wait=settings.model_wait_seconds)
 
 
 __all__ = [
@@ -63,7 +92,10 @@ __all__ = [
     "ModelReply",
     "ModelRequest",
     "Provider",
+    "FallbackProvider",
+    "ProviderBusy",
     "ProviderUnavailable",
     "ScriptedProvider",
     "make_provider",
+    "make_run_provider",
 ]

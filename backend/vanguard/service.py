@@ -14,7 +14,7 @@ from vanguard.contracts import (
     RunSummary,
 )
 from vanguard.executor import Executor, FakeExecutor
-from vanguard.providers import make_provider
+from vanguard.providers import make_run_provider
 from vanguard.settings import Settings
 from vanguard.store import RunStore
 
@@ -121,19 +121,28 @@ def create(config: RunConfig, settings: Settings, store: RunStore) -> RunSummary
 async def execute(
     run_id: str, config: RunConfig, settings: Settings, store: RunStore
 ) -> RunSummary:
+    from vanguard import live
+
     config = complete(config, settings)
     site = catalog.site(config.site_id)
-    return await run_once(
-        run_id,
-        config,
-        catalog.persona(config.persona_id),
-        site,
-        catalog.task(config.task_id),
-        make_provider(config.provider, settings),
-        make_executor(settings, config, run_id),
-        store,
-        allowed_origins=origins.allowed_origins(settings),
-        max_steps=max_steps(config, settings),
-        stuck_after=settings.stuck_after_steps,
-        give_up_after_refusals=settings.give_up_after_refusals,
-    )
+    provider = make_run_provider(config.provider, settings)
+    # Why a model call is slow (busy model, fallback, rate limit), for the run page.
+    status = live.status_path(settings, run_id)
+    provider.report = lambda message, until=None: live.write_status(status, message, until)
+    try:
+        return await run_once(
+            run_id,
+            config,
+            catalog.persona(config.persona_id),
+            site,
+            catalog.task(config.task_id),
+            provider,
+            make_executor(settings, config, run_id),
+            store,
+            allowed_origins=origins.allowed_origins(settings),
+            max_steps=max_steps(config, settings),
+            stuck_after=settings.stuck_after_steps,
+            give_up_after_refusals=settings.give_up_after_refusals,
+        )
+    finally:
+        live.write_status(status, None)

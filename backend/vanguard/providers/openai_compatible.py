@@ -17,7 +17,15 @@ import httpx
 
 from vanguard.contracts import Tool
 
-from .base import JsonReply, ModelReply, ModelRequest, ProviderUnavailable, parse_calls
+from .base import (
+    JsonReply,
+    ModelReply,
+    ModelRequest,
+    ProviderBusy,
+    ProviderUnavailable,
+    StatusReport,
+    parse_calls,
+)
 from .tools import description, json_schema
 
 TIMEOUT_SECONDS = 120
@@ -77,6 +85,7 @@ class OpenAICompatibleProvider:
         api_key: str | list[str] = "",
         temperature: float = 0.7,
         transport: httpx.AsyncBaseTransport | None = None,
+        wait: bool = True,
     ):
         self.name = name
         self.model = model
@@ -85,11 +94,17 @@ class OpenAICompatibleProvider:
         # limited is passed over for the next one before any waiting.
         self.keys = [key for key in ([api_key] if isinstance(api_key, str) else api_key) if key]
         self._next = 0
+        self.wait = wait  # False in a fallback chain: raise ProviderBusy instead of waiting
+        self.report: StatusReport | None = None
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/"),
             timeout=TIMEOUT_SECONDS,
             transport=transport,
         )
+
+    def label(self) -> str:
+        """For messages to people, e.g. 'Groq (openai/gpt-oss-120b)'."""
+        return f"{self.name.capitalize()} ({self.model})"
 
     def _headers(self) -> dict:
         if not self.keys:
@@ -116,7 +131,13 @@ class OpenAICompatibleProvider:
             if tried < len(self.keys):
                 continue
             tried = 0
-            await asyncio.sleep(min(_retry_after(response), max(0.0, deadline - time.time())))
+            why = "rate limited" if response.status_code == 429 else "busy"
+            pause = _retry_after(response)
+            if not self.wait:
+                raise ProviderBusy(f"{why} (HTTP {response.status_code})", time.time() + pause)
+            if self.report is not None:
+                self.report(f"{self.label()} {why}; trying again in {round(pause)} s", deadline)
+            await asyncio.sleep(min(pause, max(0.0, deadline - time.time())))
         if response.status_code in (401, 403, 429) or response.status_code >= 500:
             raise ProviderUnavailable(f"{self.name}: HTTP {response.status_code}")
         if response.status_code == 400 and _is_invalid_tool_call(response.text):

@@ -31,7 +31,7 @@ git clone https://github.com/FaatehHaneef/Vanguard.git ~/Vanguard && cd ~/Vangua
 
 Create `~/Vanguard/.env` from `.env.example`. Copy the secret values over SSH; never commit them:
 - `VANGUARD_HOST=<server-ip>.sslip.io` (for example `20.10.30.40.sslip.io`). This free name always resolves to the server's IP, so Caddy can get an HTTPS certificate without a domain.
-- The Gemini and Groq keys: `VANGUARD_GEMINI_API_KEYS`, `VANGUARD_GEMINI_MODELS`, `VANGUARD_OPENAI_COMPATIBLE`, `GROQ_API_KEY`, `GROQ_API_KEY2`, `VANGUARD_ENABLED_PROVIDERS`. On the server set `VANGUARD_ENABLED_PROVIDERS=["gemini","groq"]`: the scripted `fake` model is for tests and local runs only, and would otherwise be offered in the site picker.
+- The Gemini and Groq keys: `VANGUARD_GEMINI_API_KEYS`, `VANGUARD_GEMINI_MODELS`, `VANGUARD_OPENAI_COMPATIBLE`, `GROQ_API_KEY`, `GROQ_API_KEY2`, `VANGUARD_ENABLED_PROVIDERS`. On the server set `VANGUARD_ENABLED_PROVIDERS=["gemini","groq"]`: the scripted `fake` model is for tests and local runs only, and would otherwise be offered in the site picker. So that busy free tiers do not end runs, also set `VANGUARD_GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.5-flash"]` and `VANGUARD_FALLBACK_PROVIDERS=["gemini","groq"]`: a run then moves to the next Gemini model, then to the other provider, and waits at most `VANGUARD_MODEL_WAIT_SECONDS` (180) per model call before ending with the reasons. The run page says why a run is waiting.
 - Tallowmere's sandbox keys in `apps/tallowmere/.env.local`.
 
 ## 3. Start, update, stop
