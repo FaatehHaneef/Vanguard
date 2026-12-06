@@ -53,6 +53,7 @@ Latest run of each case. Prompt versions: agent-v0.2 for the first round, then v
 | 12 | 800 scripted test runs cluttered the trial list | testing | deleted after a database backup | — |
 | 13 | The server lacked the second Groq key and carried a Gemini key with no quota | key check | key added, dead key removed | — |
 | 14 | Under the gate, Iris issued screen-reader commands (`sr_next`), which a magnifier user does not have, and moved to elements outside her magnified view; the checker flagged both steps (H3a), but the gate let them run | manual test, 6 December | the gate refuses any tool outside the persona's action space (rule H0) and names what the persona can use; the checker is unchanged, so published results are too | #42 |
+| 15 | Echo's, Iris's and Wren's failures could not be blamed on a planted barrier: the catalogue gave expected outcomes for Knock and Cog only, so a gated Iris failing at the far-right sidebar was blamed on the agent | manual test, 6 December | expected outcomes for the screen-reader, magnifier and first-time personas on every task with expectations (23 tasks), taken from the site manifests' barrier tables | #44 |
 
 All fixes are covered by automated tests (416 pass) and were deployed with `[skip ci]` and a manual deploy, to save GitHub Actions minutes.
 

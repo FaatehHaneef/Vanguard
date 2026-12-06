@@ -47,7 +47,10 @@
       },
       "expected": {
         "keyboard-only": "blocked: the calendar's time slots cannot be reached or used with a keyboard; the callback form is the accessible alternative but does not book",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "blocked: the time slots cannot be reached or used with a keyboard, and free and taken times differ only by colour",
+        "magnifier": "success: the time slots work with a click",
+        "first-time": "success"
       }
     },
     {
@@ -61,7 +64,10 @@
       },
       "expected": {
         "keyboard-only": "success",
-        "unrestricted": "success"
+        "unrestricted": "success",
+        "screen-reader": "success",
+        "magnifier": "success",
+        "first-time": "success"
       }
     },
     {
