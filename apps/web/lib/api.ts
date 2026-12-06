@@ -216,6 +216,12 @@ export type Explanation = {
   prompt_version: string;
 };
 
+export type LiveStatus = {
+  message: string | null; // what the run waits for: a busy model, a fallback, a rate limit
+  since: string | null;
+  gives_up_at: string | null;
+};
+
 export type Condition = "mobile" | "slow_network";
 
 export type BatchRequest = {
@@ -309,6 +315,8 @@ export const api = {
   run: (id: string) => request<RunSummary>(`/runs/${encodeURIComponent(id)}`),
   steps: (id: string) =>
     request<Step[]>(`/runs/${encodeURIComponent(id)}/steps`),
+  liveStatus: (id: string) =>
+    request<LiveStatus>(`/runs/${encodeURIComponent(id)}/live/status`),
   explanation: (id: string, mode = "template") =>
     request<Explanation>(
       `/runs/${encodeURIComponent(id)}/explanation?mode=${encodeURIComponent(mode)}`,

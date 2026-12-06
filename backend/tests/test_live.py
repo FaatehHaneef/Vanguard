@@ -84,3 +84,15 @@ def test_live_endpoints(client, tmp_path):
     live.write_frame(live.frame_path(get_settings(), run_id), JPEG)
     frame = client.get(f"/runs/{run_id}/live/frame")
     assert frame.status_code == 200 and frame.content == JPEG
+
+
+def test_live_status_says_what_the_run_waits_for(client):
+    path = live.status_path(get_settings(), "run-1")
+    empty = {"message": None, "since": None, "gives_up_at": None}
+    assert client.get("/runs/run-1/live/status").json() == empty
+    live.write_status(path, "Gemini 3.5 Flash-Lite is busy; trying Groq", 1_900_000_000)
+    status = client.get("/runs/run-1/live/status").json()
+    assert status["message"] == "Gemini 3.5 Flash-Lite is busy; trying Groq"
+    assert status["since"] and status["gives_up_at"].startswith("2030-03-17")
+    live.write_status(path, None)
+    assert client.get("/runs/run-1/live/status").json() == empty

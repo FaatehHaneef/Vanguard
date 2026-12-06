@@ -10,6 +10,7 @@ ModelRequest.max_actions). The tool names and argument schemas come from
 vanguard.providers.tools.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -18,6 +19,25 @@ from vanguard.contracts import Action
 
 class ProviderUnavailable(RuntimeError):
     """No key, quota exhausted, or the service did not answer. Callers record and stop."""
+
+
+class ProviderBusy(ProviderUnavailable):
+    """Every key and model of a provider is resting (rate limit or high demand) for now.
+
+    Raised instead of waiting when the provider is one link of a fallback chain
+    (vanguard.providers.fallback), so the chain can try the next provider at once.
+    `reason` says why, for people; `retry_at` (time.time()) is when one may answer again.
+    """
+
+    def __init__(self, reason: str, retry_at: float):
+        super().__init__(reason)
+        self.reason = reason
+        self.retry_at = retry_at
+
+
+# Told what a model call is waiting for (None when it has an answer), and when the
+# wait gives up (time.time()), so the run page can say why a run is slow.
+StatusReport = Callable[[str | None, float | None], None]
 
 
 @dataclass
