@@ -38,18 +38,21 @@ function limits(list: { limit: string | null; rule: string }[]): string {
 }
 
 /** Numbers for a finished run. All of them are computed by the backend's code. */
-function Metrics({ report }: { report: RunReport }) {
+function Metrics({ report, isControl }: { report: RunReport; isControl: boolean }) {
   const m = report.metrics;
+  // The control has no limits; what the checker counts for it is a reference rate.
+  const leaks = (count: number, rate: number) =>
+    isControl ? "— (no limits)" : `${count} (${percent(rate)})`;
   const tiles: [string, string][] = [
     ["Steps", String(m.steps)],
     ["Refused by the gate", String(m.blocked)],
     [
       "Tried to break a limit",
-      `${m.attempted_leak_steps} (${percent(m.attempted_leak_rate)})`,
+      leaks(m.attempted_leak_steps, m.attempted_leak_rate),
     ],
     [
       "Broke a limit",
-      `${m.executed_leak_steps} (${percent(m.executed_leak_rate)})`,
+      leaks(m.executed_leak_steps, m.executed_leak_rate),
     ],
     ["Real pointer input seen", String(m.pointer_evidence_steps)],
     [
@@ -226,7 +229,12 @@ export function RunFeed() {
           siteName={siteName}
         />
       ) : (
-        <TraceReplay runId={run.id} steps={steps} report={report} />
+        <TraceReplay
+          runId={run.id}
+          steps={steps}
+          report={report}
+          isControl={persona?.is_control ?? false}
+        />
       )}
 
       {story ? (
@@ -285,7 +293,7 @@ export function RunFeed() {
 
       {found ? <FindingsPanel report={found} /> : null}
 
-      {report ? <Metrics report={report} /> : null}
+      {report ? <Metrics report={report} isControl={persona?.is_control ?? false} /> : null}
 
       <ol className="grid gap-2" aria-live="polite">
         {steps.map((step) => {

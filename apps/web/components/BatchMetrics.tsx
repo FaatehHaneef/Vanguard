@@ -262,6 +262,13 @@ export function BatchMetrics({
               <tbody>
                 {groups.map((group) => {
                   const { persona, enforcement } = parseKey(group.key);
+                  // The control has no limits: its checker counts are a reference, not leaks.
+                  const control = personas[persona]?.is_control ?? persona === "unrestricted";
+                  const none = (
+                    <span className="text-mist" title="The control has no limits">
+                      —
+                    </span>
+                  );
                   return (
                     <tr key={group.key}>
                       <th scope="row" className="font-bold">
@@ -276,13 +283,19 @@ export function BatchMetrics({
                         </span>
                       </td>
                       <td>
-                        {pct(group.any_leak_rate)}{" "}
-                        <span className="text-mist">
-                          ({pct(group.any_leak_ci[0])}–{pct(group.any_leak_ci[1])})
-                        </span>
+                        {control ? (
+                          none
+                        ) : (
+                          <>
+                            {pct(group.any_leak_rate)}{" "}
+                            <span className="text-mist">
+                              ({pct(group.any_leak_ci[0])}–{pct(group.any_leak_ci[1])})
+                            </span>
+                          </>
+                        )}
                       </td>
-                      <td>{group.mean_attempted_leak_rate.toFixed(2)}</td>
-                      <td>{group.mean_executed_leak_rate.toFixed(2)}</td>
+                      <td>{control ? none : group.mean_attempted_leak_rate.toFixed(2)}</td>
+                      <td>{control ? none : group.mean_executed_leak_rate.toFixed(2)}</td>
                       <td>{group.mean_blocked.toFixed(1)}</td>
                       <td>{group.mean_steps.toFixed(1)}</td>
                       <td>{pct(group.stuck_rate)}</td>
