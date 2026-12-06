@@ -36,7 +36,7 @@ personas, eight purpose-built websites and three language models. A keyboard-onl
 was only told its limit used the mouse in all 3 runs with one model and in 5 of 8 deployed runs
 with another; a code-enforced action gate held it at zero executed leaks in every gated run
 without lowering task success, while an LLM verifier refused only 1 of 6 human-labelled leaks.
-The step-level checker matched two human labellers (precision and recall 0.97--1.00; labeller
+The step-level checker matched two human labellers (precision and recall 0.97~- 1.00; labeller
 $\kappa=0.98$), and enforcing a magnifier user's view exposed a barrier that the prompt-only
 simulation never met (0 of 3 against 3 of 3 successes). Vanguard positions simulated users as
 auditable instruments for early pre-testing, not as substitutes for people with disabilities.
@@ -93,7 +93,7 @@ write believable synthetic questionnaire answers about HCI experiences and recom
 ideation and piloting, to be validated with real data~\cite{hamalainen2023}. UXAgent generates personas
 from a demographic distribution and runs them through websites via a browser connector that
 simplifies HTML; five UX researchers found it helpful but rated the realism of its data 3 on a
-5-point scale~\cite{lu2025uxagent}. Touir et al.'s SUTM runs persona agents in Perceive--Decide--Act loops
+5-point scale~\cite{lu2025uxagent}. Touir et al.'s SUTM runs persona agents in Perceive~- Decide~- Act loops
 on UI prototypes and adds a Supervisor-Agent that checks ``constraint compliance'' after the
 fact, mapping verified failures to ISO 9241-110 and Nielsen's heuristics; on 45 prototypes it
 lowered persona inconsistency from 45\% to 0.8\%~\cite{touir2026}. These systems keep the
@@ -104,7 +104,7 @@ code before an action runs and checks them with rules.
 find that populations collapse into clusters ``unlike human responses'', and that the models
 with the highest per-persona fidelity produce the most polarised populations~\cite{xiao2026}.
 AgentPersonaBench (2{,}460 tasks, 867 traits, 20 model arms) checks adherence through
-unprompted actions; even the best models pass all four interaction surfaces in only 37.9--64.3\%
+unprompted actions; even the best models pass all four interaction surfaces in only 37.9~- 64.3\%
 of matched scenarios~\cite{huang2026}. Natalie et al.\ raised agreement with low-vision participants from
 0.59 only to 0.70, and only by combining vision information with example
 answers~\cite{natalie2025}. Critics argue that substituting LLMs for participants conflicts with
@@ -306,7 +306,7 @@ per model and prompt version, and the most recent failed runs.}
 \textbf{Setup.} Unless stated otherwise, each group has 3 runs on a short task with a 12-step
 cap, using up to four actions per model call on free-tier models: \texttt{gemini-3.6-flash},
 \texttt{gemini-3.5-flash-lite} and \texttt{gpt-oss-120b}. With 3 runs per group, differences are
-directions rather than precise sizes (the 95\% interval for 3 of 3 is 44--100\%). Runs lost to
+directions rather than precise sizes (the 95\% interval for 3 of 3 is 44~- 100\%). Runs lost to
 provider rate limits are recorded as infrastructure and never counted in a rate. Success is
 scored by each task's check in code.
 
@@ -412,7 +412,7 @@ against 1.32 bits of entropy). Search and information tasks succeeded in 6 of 6 
 while an error-recovery task did not fit Knock's 12-step cap.
 
 \textbf{Explanations.} Two people rated 60 explanations of 20 runs (a template, the model's text,
-and the model's text with the number check) on a 1--3 scale, with $\kappa=0.69$ for correctness
+and the model's text with the number check) on a 1~- 3 scale, with $\kappa=0.69$ for correctness
 and $0.81$ for clarity. The model's text was clearer (2.60 against 2.27) but often wrong: mean
 correctness 1.50 unchecked and 1.57 checked, against 3.00 for the template. The automatic checks
 flagged none of the 60, so the errors were claims of meaning, such as calling the control's
@@ -488,7 +488,7 @@ Docker Compose command.
 
 \begin{thebibliography}{14}
 \bibitem{ivory2001} M.~Y. Ivory and M.~A. Hearst, ``The state of the art in automating usability
-evaluation of user interfaces,'' \emph{ACM Computing Surveys}, vol.~33, no.~4, pp.~470--516, 2001.
+evaluation of user interfaces,'' \emph{ACM Computing Surveys}, vol.~33, no.~4, pp.~470~- 516, 2001.
 \bibitem{lu2025uxagent} Y.~Lu \emph{et al.}, ``UXAgent: An LLM-agent-based usability testing
 framework for web design,'' in \emph{CHI EA}, 2025, doi:10.1145/3706599.3719729.
 \bibitem{touir2026} Touir, Ktata and Soui, ``Grounding persona-driven usability simulation in
@@ -516,7 +516,7 @@ persona collapse and homogenization in large language models,'' arXiv:2604.24698
 replace human participants can harmfully misportray and flatten identity groups,''
 \emph{Nature Machine Intelligence}, 2025, arXiv:2402.01908.
 \bibitem{wang2026agentspec} H.~Wang, C.~M. Poskitt and J.~Sun, ``AgentSpec: Customizable runtime
-enforcement for safe and reliable LLM agents,'' in \emph{Proc. ICSE}, 2026, pp.~2938--2950.
+enforcement for safe and reliable LLM agents,'' in \emph{Proc. ICSE}, 2026, pp.~2938~- 2950.
 \bibitem{zheng2023} L.~Zheng \emph{et al.}, ``Judging LLM-as-a-judge with MT-Bench and Chatbot
 Arena,'' in \emph{NeurIPS Datasets and Benchmarks}, 2023.
 \bibitem{wcag22} W3C, ``Web Content Accessibility Guidelines (WCAG) 2.2,'' W3C Recommendation,
