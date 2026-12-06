@@ -9,7 +9,7 @@ Test the deployed app end to end, as a user would, and rehearse the demo. Work t
 
 ## Before you start
 - On the site picker, leave **Runs** at **1** unless a step says otherwise, and pick the model **gemini** (or **groq** where a step says so).
-- **Never pick the model `fake`.** It is the scripted test model, not a real one (see Known issues).
+- The Model chips should show only **gemini** and **groq**. If `fake` appears, the server is out of date: tell Faateh.
 - A run marked **"model unavailable"** is the provider's rate limit, not a Vanguard failure. Start it again once; if it fails again, switch the model to **groq**.
 - For every run, keep the run page's address (`/runs/...`) in the results table so it can be found again.
 
@@ -20,10 +20,10 @@ Test the deployed app end to end, as a user would, and rehearse the demo. Work t
 | A1 | `/` (the road) | Load the page, then go on to the lobby | The title, five pixel characters on a road at dusk, a way into the lobby. No error, no unstyled page |
 | A2 | `/lobby` | Click each of the five characters in turn | Knock, Echo, Iris, Wren and Cog, **no "Preview" badge on anyone**. Clicking one shows its quote and its limits (e.g. Knock: "No mouse, trackpad or touch"). "Send" changes to "Going"; the Party count goes up to 5 |
 | A3 | Lobby, "Send everyone", then "Clear" | | All five marked "Going", then none |
-| A4 | Lobby, pick Knock, "Choose a site" | Look through all four sections | (1) **eight** site cards plus "your own site"; (2) the chosen site's tasks; (3) five ways to keep limits: Compare, Prompt only, Gate, Bounded perception, Verifier, with no preview warning; (4) two conditions: phone, slow connection. On the right: the party, the Model chips, the Runs stepper, "Start the trial" |
+| A4 | Lobby, pick Knock, "Choose a site" | Look through all four sections | (1) **eight** site cards plus "your own site"; (2) the chosen site's tasks; (3) five ways to keep limits: Compare, Prompt only, Gate, Bounded perception, Verifier, with no preview warning; (4) two conditions: phone, slow connection. On the right: the party, the Model chips (**gemini** and **groq** only), the Runs stepper, "Start the trial" |
 | A5 | Site picker | Click every site card | Each one shows its own task list (3 or 4 tasks) |
 | A6 | `/trials` (Past trials) | Open one older trial | The trial's site and task, "Head to head" cards with Task done, Broke a limit and Refused per method, and its runs |
-| A7 | Any finished run (from a trial) | Scroll the whole run page | The replay with step controls, each step's proposal and reason, the gate's decision, the explanation panel, findings and metrics |
+| A7 | Any finished run (from a trial) | Scroll the whole run page; in the explanation panel, switch between **Template** and **AI-written** | The replay with step controls, each step's proposal and reason, the gate's decision, the explanation panel, findings and metrics. The explanation opens on **Template** ("Written from a template"); **AI-written** shows "Writing…", then the AI text with a note that people often found its meaning wrong |
 | A8 | `/results` | | Labelling agreement: steps both labelled, Cohen's kappa, raw agreement, checker against agreed labels, and the batch results |
 | A9 | `/compare` | Pick two batches and compare | Two batches side by side with what changed |
 | A10 | `/studio` | Open the persona and site editors; **do not save** anything | The editors load and validate input |
@@ -62,7 +62,7 @@ Time it: the live demo should take about 8 minutes. Reuse the runs from Part B w
 | C2 | Echo, Willowbrook call-back, **Gate** (B2) | Clicks refused, then screen-reader commands to the end; open the replay at a refused step |
 | C3 | Iris, Northgate floor, **Compare** (B5) | Fails only when her magnified view is enforced |
 | C4 | **Failure case 1:** Knock, Willowbrook: "Book the earliest available Tuesday appointment with Dr Malik, as Sara Khan, phone 0300 1234567.", **Gate** | Knock tabs around until the step limit and **fails**. The findings attribute it to the **restriction** and name the barrier: the time slots work only with a mouse |
-| C5 | **Failure case 2:** open a finished **Cog** run (from C1) and read the explanation panel | Whether the AI-written text calls Cog's clicks "violations" or "policy" problems although Cog has no limits. See Known issue 1 before rehearsing this |
+| C5 | **Failure case 2:** open a finished **Cog** run (from C1); in the explanation panel switch from **Template** to **AI-written** | The template states the facts correctly. Check whether the AI-written text calls Cog's clicks "violations" or "policy" problems although Cog has no limits: that is the failure to show. If this run's AI text happens to be correct, try another Cog run |
 | C6 | `/observability` | The calls, latency and cost of the runs just made |
 
 ## If something goes wrong
@@ -75,9 +75,9 @@ Time it: the live demo should take about 8 minutes. Reuse the runs from Part B w
 | A page stays on "Loading…" or shows an error | A real problem | Note the page, the time and what you clicked; send it to Faateh |
 | A run ends as failed with an error that is not the model's | A real problem | Note the run address; send it to Faateh |
 
-## Known issues (decide before the demo)
-1. **The run page shows the AI-written explanation, not the template.** The paper says the product shows the template by default, because people rated the AI text often wrong (correctness 1.57 of 3). Proposed fix: show the template by default, with a switch to show the AI version, which failure case 2 needs.
-2. **The model list includes `fake`, the scripted test model.** Proposed fix: remove it from the server's enabled providers, so only gemini and groq are offered.
+## Fixed before testing (6 December)
+1. The run page now shows the **template** explanation by default, with a switch to the AI-written text (as the paper says; people rated the AI text often wrong, correctness 1.57 of 3).
+2. The server no longer offers the scripted `fake` model; only gemini and groq.
 
 ## Results
 
