@@ -76,10 +76,12 @@ export function TraceReplay({
   runId,
   steps,
   report,
+  isControl = false,
 }: {
   runId: string;
   steps: Step[];
   report: RunReport | null;
+  isControl?: boolean;
 }) {
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -255,7 +257,19 @@ export function TraceReplay({
               </span>
             </dd>
           </div>
-          {verdict ? (
+          {verdict && isControl ? (
+            <div className="grid gap-1">
+              <dt className="text-sm text-mist">Checker</dt>
+              <dd className="text-mist">
+                No limits (the control).
+                {verdict.attempted.length > 0
+                  ? ` As a reference, this step would break ${verdict.attempted
+                      .map((v) => v.rule)
+                      .join(", ")} for a persona with those limits.`
+                  : ""}
+              </dd>
+            </div>
+          ) : verdict ? (
             <>
               <Violations
                 label="Broke a limit (checker)"
