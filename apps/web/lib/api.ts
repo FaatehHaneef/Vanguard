@@ -89,6 +89,8 @@ export type Step = {
   call?: number | null;
   in_call?: number;
   latency_ms: number;
+  // When the step began (UTC, ISO 8601); its model call took latency_ms of that time.
+  started_at?: string;
 };
 
 export type Violation = {
