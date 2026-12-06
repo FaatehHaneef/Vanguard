@@ -7,6 +7,11 @@ Two layers:
      for the persona's own limits. The control persona is never blocked for leakage:
      its violations are recorded as attempted leakage by the checker instead.
 
+Under the gate, a tool outside the persona's own action space (its tool groups) is
+refused too, as rule H0: the model is offered every tool, so that prompt-only runs show
+what it would do, but a magnifier user cannot issue screen-reader commands and a
+keyboard user cannot pan a magnifier. Pointer tools keep their own rule, H1.
+
 When an action is blocked the agent is told why, in words it can act on, and the
 step is recorded with the rule id.
 """
@@ -19,6 +24,14 @@ WAYS = {
     ToolGroup.KEYBOARD: "the keyboard (press, e.g. Tab and Enter; type)",
     ToolGroup.SCREEN_READER: "screen-reader commands (sr_next, sr_prev, sr_read, sr_activate)",
     ToolGroup.MAGNIFIER: "the magnifier (pan, pan_to_focus)",
+}
+
+# What a persona without the group cannot use, for a refusal message.
+LACKS = {
+    ToolGroup.POINTER: "a mouse or touch",
+    ToolGroup.KEYBOARD: "the keyboard",
+    ToolGroup.SCREEN_READER: "a screen reader",
+    ToolGroup.MAGNIFIER: "a magnifier",
 }
 
 
@@ -46,5 +59,11 @@ class ActionGate:
                 if first.rule == "H1":  # a refused pointer action: say what is left
                     message = f"{message} {ways_to_act(self.persona)}".strip()
                 return GateDecision(allowed=False, rule=first.rule, message=message)
+            if action.group in LACKS and action.group not in self.persona.tool_groups:
+                message = (
+                    f"This action is not available to this user: they do not use "
+                    f"{LACKS[action.group]}. {ways_to_act(self.persona)}"
+                ).strip()
+                return GateDecision(allowed=False, rule="H0", message=message)
 
         return GateDecision(allowed=True)

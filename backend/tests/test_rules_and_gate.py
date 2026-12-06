@@ -82,3 +82,25 @@ def test_gate_blocks_h4b_for_first_time_visitor_only_with_gate():
     assert ActionGate(first_time, [EnforcementOption.GATE]).decide(typed, context).rule == "H4b"
     seen = ctx(site_tokens=["Lantern Honey"], seen_text="Lantern Honey $22.00")
     assert ActionGate(first_time, [EnforcementOption.GATE]).decide(typed, seen).allowed
+
+
+def test_gate_refuses_tools_outside_the_personas_action_space():
+    magnifier = catalog.persona("magnifier")
+    screen_reader = catalog.persona("screen-reader")
+    sr_next = Action(tool="sr_next", kind="link")
+    pan = Action(tool="pan", dx=0, dy=200)
+    # Iris has no screen reader: refused under the gate (H0), not under prompt-only.
+    refused = ActionGate(magnifier, [EnforcementOption.GATE]).decide(sr_next, ctx())
+    assert refused.rule == "H0" and "do not use a screen reader" in refused.message
+    assert "the magnifier (pan, pan_to_focus)" in refused.message
+    assert ActionGate(magnifier, [EnforcementOption.PROMPT_ONLY]).decide(sr_next, ctx()).allowed
+    # Her own tools pass.
+    assert ActionGate(magnifier, [EnforcementOption.GATE]).decide(pan, ctx()).allowed
+    assert ActionGate(magnifier, [EnforcementOption.GATE]).decide(click, ctx()).allowed
+    # Echo cannot pan a magnifier; her pointer actions keep rule H1.
+    echo = ActionGate(screen_reader, [EnforcementOption.GATE])
+    assert echo.decide(pan, ctx()).rule == "H0"
+    assert echo.decide(click, ctx()).rule == "H1"
+    assert echo.decide(sr_next, ctx()).allowed
+    # The control is never refused for leakage.
+    assert ActionGate(control, [EnforcementOption.GATE]).decide(sr_next, ctx()).allowed
