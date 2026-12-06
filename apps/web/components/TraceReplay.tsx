@@ -8,6 +8,7 @@ import {
   type Step,
   type Violation,
 } from "@/lib/api";
+import { pagePath } from "@/lib/address";
 
 const PLAY_MS = 1800;
 
@@ -202,7 +203,7 @@ export function TraceReplay({
             </p>
           )}
           <figcaption className="break-all text-sm text-mist">
-            {step.observation.url}
+            {pagePath(step.observation.url)}
           </figcaption>
         </figure>
 
@@ -245,7 +246,7 @@ export function TraceReplay({
               {step.executed
                 ? step.execution_error
                   ? `Failed: ${step.execution_error}`
-                  : `Done${step.url_after && step.url_after !== step.observation.url ? ` → ${step.url_after}` : ""}`
+                  : `Done${step.url_after && step.url_after !== step.observation.url ? ` → ${pagePath(step.url_after)}` : ""}`
                 : "Not carried out"}
               <span className="block text-sm text-mist">
                 Input events:{" "}

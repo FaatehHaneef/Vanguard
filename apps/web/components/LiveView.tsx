@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, type Step } from "@/lib/api";
+import { pagePath } from "@/lib/address";
 import type { CharacterId } from "@/lib/cast";
 import { Sprite } from "./Sprite";
 
@@ -17,10 +18,12 @@ export function LiveView({
   runId,
   characterId,
   latest,
+  siteName,
 }: {
   runId: string;
   characterId: CharacterId | null;
   latest: Step | undefined;
+  siteName?: string;
 }) {
   const [tick, setTick] = useState(0);
   const [wait, setWait] = useState<number | null>(null);
@@ -72,7 +75,9 @@ export function LiveView({
         <p className="text-mist">Waiting for the first picture…</p>
       ) : null}
       <figcaption className="text-sm text-mist">
-        {latest ? latest.observation.url : "Opening the start page"}
+        {latest
+          ? [siteName, pagePath(latest.observation.url)].filter(Boolean).join(" · ")
+          : "Opening the start page"}
       </figcaption>
     </figure>
   );

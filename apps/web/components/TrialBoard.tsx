@@ -3,9 +3,18 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, type Persona, type RunReport, type RunSummary, type Site, type Task } from "@/lib/api";
+import {
+  api,
+  type Persona,
+  type RunReport,
+  type RunSummary,
+  type Site,
+  type Step,
+  type Task,
+} from "@/lib/api";
 import { characterFor } from "@/lib/cast";
 import { BatchMetrics, methodIcon, methodLabel } from "./BatchMetrics";
+import { LiveView } from "./LiveView";
 import { PixelIcon } from "./PixelArt";
 import { SiteCover } from "./SiteCover";
 import { Sprite } from "./Sprite";
@@ -96,7 +105,13 @@ function RunCard({
         </div>
       </dl>
       {run.error ? <p className="text-sm text-rose">{run.error}</p> : null}
-      <span className="font-display font-bold text-amber">Watch the replay →</span>
+      <span className="font-display font-bold text-amber">
+        {run.status === "running"
+          ? "Watch live →"
+          : run.status === "queued"
+            ? "Waiting for its turn"
+            : "Watch the replay →"}
+      </span>
     </Link>
   );
 }
@@ -110,6 +125,8 @@ export function TrialBoard() {
   const [site, setSite] = useState<Site | null>(null);
   const [task, setTask] = useState<Task | null>(null);
   const [error, setError] = useState("");
+  // The steps so far of the run that is going now, for the live view at the top.
+  const [liveSteps, setLiveSteps] = useState<Step[]>([]);
 
   useEffect(() => {
     api
@@ -127,6 +144,8 @@ export function TrialBoard() {
           api.batch(batchId).catch(() => null),
         ]);
         setRuns(found);
+        const going = found.find((run) => run.status === "running");
+        setLiveSteps(going ? await api.steps(going.id).catch(() => []) : []);
         const active = found.some((run) => run.status === "queued" || run.status === "running");
         // A batch runs one run at a time: keep watching until it has nothing left to do.
         if (active || (status !== null && status.remaining > 0 && !status.stopped)) {
@@ -169,6 +188,8 @@ export function TrialBoard() {
   if (error) return <p className="font-bold text-rose">{error}</p>;
   if (runs.length === 0) return <p className="text-mist">No runs in this trial yet.</p>;
   const finished = runs.filter((run) => run.status === "finished").length;
+  const live = runs.find((run) => run.status === "running");
+  const liveCharacter = live ? characterFor(live.config.persona_id) : undefined;
   const settled = runs.filter((run) => run.status === "finished" || run.status === "failed").length;
 
   return (
@@ -192,6 +213,29 @@ export function TrialBoard() {
           {first?.provider ? <span className="tag slate">Model: {first.provider}</span> : null}
         </div>
       </header>
+
+      {live ? (
+        <section className="grid gap-4" aria-labelledby="live-title">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="live-title" className="font-display text-3xl font-bold text-parchment">
+              Watching {liveCharacter?.name ?? live.config.persona_id} live
+              <span className="ml-3 align-middle text-base font-normal text-mist">
+                {methodLabel(live.config.enforcement)}
+              </span>
+            </h2>
+            <Link href={`/runs/${live.id}`} className="pixel-button quiet">
+              Open this run
+            </Link>
+          </div>
+          <LiveView
+            key={live.id}
+            runId={live.id}
+            characterId={liveCharacter?.id ?? null}
+            latest={liveSteps[liveSteps.length - 1]}
+            siteName={site?.name}
+          />
+        </section>
+      ) : null}
 
       <BatchMetrics batchId={batchId} refreshKey={finished} runs={runs} />
 
