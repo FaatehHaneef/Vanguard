@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, type Step } from "@/lib/api";
+import { api, type LiveStatus, type Step } from "@/lib/api";
 import { pagePath } from "@/lib/address";
 import type { CharacterId } from "@/lib/cast";
 import { Sprite } from "./Sprite";
@@ -9,6 +9,7 @@ import { Sprite } from "./Sprite";
 const FRAME_MS = 250; // about four pictures a second while the run goes
 const RETRY_MS = 1000; // no picture yet (the browser is starting): try again soon
 const SLOW_MS = 8000; // no new step for this long: say the run is waiting for the model
+const STATUS_MS = 1500; // how often to ask the API why the run is waiting, if it is
 
 /**
  * The test browser while the run goes: the latest screencast frame from the API,
@@ -31,7 +32,30 @@ export function LiveView({
   const [seen, setSeen] = useState(false);
   // The clock, moved on with each frame, so a long wait for the model can be shown.
   const [now, setNow] = useState(() => Date.now());
+  const [status, setStatus] = useState<LiveStatus | null>(null);
   const step = latest ? latest.index + 1 : 0;
+
+  // Why the run is waiting (a busy model, a fallback, a rate limit), from the API.
+  useEffect(() => {
+    let timer = 0;
+    let current = true;
+    const load = () => {
+      api
+        .liveStatus(runId)
+        .then((found) => {
+          if (current) setStatus(found);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (current) timer = window.setTimeout(load, STATUS_MS);
+        });
+    };
+    load();
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [runId]);
 
   useEffect(() => {
     if (wait == null) return;
@@ -51,6 +75,9 @@ export function LiveView({
     endedAt !== null && now - endedAt > SLOW_MS
       ? Math.round((now - endedAt) / 1000)
       : null;
+  const givesUpAt = status?.gives_up_at ? Date.parse(status.gives_up_at) : null;
+  const givesUpIn =
+    givesUpAt !== null ? Math.max(0, Math.round((givesUpAt - now) / 1000)) : null;
   const address = latest
     ? [siteName, pagePath(latest.observation.url)].filter(Boolean).join(" · ")
     : "Opening the start page";
@@ -70,8 +97,13 @@ export function LiveView({
                 ? "Waiting for the model's first answer…"
                 : "Starting the browser…"}
           </p>
-          {waited !== null ? (
-            <p className="text-sm text-amber">
+          {status?.message ? (
+            <p className="basis-full text-sm text-amber" role="status">
+              {status.message}
+              {givesUpIn !== null ? ` · gives up in ${givesUpIn} s` : ""}
+            </p>
+          ) : waited !== null ? (
+            <p className="basis-full text-sm text-amber" role="status">
               Waiting for the model to answer ({waited} s). Free tiers make busy
               callers wait; the run goes on when it answers.
             </p>
