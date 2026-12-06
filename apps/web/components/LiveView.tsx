@@ -8,6 +8,7 @@ import { Sprite } from "./Sprite";
 
 const FRAME_MS = 250; // about four pictures a second while the run goes
 const RETRY_MS = 1000; // no picture yet (the browser is starting): try again soon
+const SLOW_MS = 8000; // no new step for this long: say the run is waiting for the model
 
 /**
  * The test browser while the run goes: the latest screencast frame from the API,
@@ -28,6 +29,8 @@ export function LiveView({
   const [tick, setTick] = useState(0);
   const [wait, setWait] = useState<number | null>(null);
   const [seen, setSeen] = useState(false);
+  // The clock, moved on with each frame, so a long wait for the model can be shown.
+  const [now, setNow] = useState(() => Date.now());
   const step = latest ? latest.index + 1 : 0;
 
   useEffect(() => {
@@ -35,10 +38,19 @@ export function LiveView({
     const timer = window.setTimeout(() => {
       setWait(null);
       setTick((t) => t + 1);
+      setNow(Date.now());
     }, wait);
     return () => window.clearTimeout(timer);
   }, [wait]);
 
+  // Seconds since the last step ended, once that is longer than a usual model call.
+  const endedAt = latest?.started_at
+    ? Date.parse(latest.started_at) + latest.latency_ms
+    : null;
+  const waited =
+    endedAt !== null && now - endedAt > SLOW_MS
+      ? Math.round((now - endedAt) / 1000)
+      : null;
   const address = latest
     ? [siteName, pagePath(latest.observation.url)].filter(Boolean).join(" · ")
     : "Opening the start page";
@@ -54,8 +66,16 @@ export function LiveView({
           <p className="text-sm text-mist" aria-live="polite">
             {step > 0
               ? `Step ${step}${latest?.proposed ? `: ${latest.proposed.tool}` : ""}`
-              : "Starting the browser…"}
+              : seen
+                ? "Waiting for the model's first answer…"
+                : "Starting the browser…"}
           </p>
+          {waited !== null ? (
+            <p className="text-sm text-amber">
+              Waiting for the model to answer ({waited} s). Free tiers make busy
+              callers wait; the run goes on when it answers.
+            </p>
+          ) : null}
         </div>
         <div className="overflow-hidden rounded border-[3px] border-night bg-night shadow-[4px_4px_0_#12152a]">
           <figcaption className="flex items-center gap-2 border-b-[3px] border-night bg-slate px-3 py-1.5">
