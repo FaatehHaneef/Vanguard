@@ -39,46 +39,63 @@ export function LiveView({
     return () => window.clearTimeout(timer);
   }, [wait]);
 
+  const address = latest
+    ? [siteName, pagePath(latest.observation.url)].filter(Boolean).join(" · ")
+    : "Opening the start page";
   return (
-    <figure className="pixel-panel grid gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="live-badge" aria-hidden="true">
-          Live
-        </span>
-        {characterId ? <Sprite id={characterId} scale={2} mood="walk" /> : null}
-        <p className="text-sm text-mist" aria-live="polite">
-          {step > 0
-            ? `Step ${step}${latest?.proposed ? `: ${latest.proposed.tool}` : ""}`
-            : "Starting the browser…"}
-        </p>
+    // A 16:9 preview sized to the window's height, so the whole page fits on screen.
+    <figure className="pixel-panel mx-auto w-full max-w-[min(100%,60rem,100vh)]">
+      <div className="grid w-full gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="live-badge" aria-hidden="true">
+            Live
+          </span>
+          {characterId ? <Sprite id={characterId} scale={2} mood="walk" /> : null}
+          <p className="text-sm text-mist" aria-live="polite">
+            {step > 0
+              ? `Step ${step}${latest?.proposed ? `: ${latest.proposed.tool}` : ""}`
+              : "Starting the browser…"}
+          </p>
+        </div>
+        <div className="overflow-hidden rounded border-[3px] border-night bg-night shadow-[4px_4px_0_#12152a]">
+          <figcaption className="flex items-center gap-2 border-b-[3px] border-night bg-slate px-3 py-1.5">
+            <span className="flex flex-none gap-1.5" aria-hidden="true">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber" />
+              <span className="h-2.5 w-2.5 rounded-full bg-moss" />
+            </span>
+            <span className="min-w-0 flex-1 truncate rounded bg-night px-2 py-0.5 text-xs text-mist">
+              {address}
+            </span>
+          </figcaption>
+          <div className="relative aspect-video w-full">
+            {/* eslint-disable-next-line @next/next/no-img-element -- frames served by the API */}
+            <img
+              src={`${api.liveFrameUrl(runId)}?t=${tick}`}
+              alt="The test browser, live, with the character's overlay"
+              className={seen ? "absolute inset-0 h-full w-full object-contain" : "hidden"}
+              onLoad={() => {
+                setSeen(true);
+                setWait(FRAME_MS);
+              }}
+              onError={() => setWait(RETRY_MS)}
+            />
+            {!seen && latest?.observation.screenshot_path ? (
+              /* eslint-disable-next-line @next/next/no-img-element -- served by the API */
+              <img
+                src={api.screenshotUrl(runId, latest.index)}
+                alt={`The browser before step ${latest.index + 1}`}
+                className="absolute inset-0 h-full w-full object-contain"
+              />
+            ) : null}
+            {!seen && !latest?.observation.screenshot_path ? (
+              <p className="absolute inset-0 grid place-items-center text-mist">
+                Waiting for the first picture…
+              </p>
+            ) : null}
+          </div>
+        </div>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- frames served by the API */}
-      <img
-        src={`${api.liveFrameUrl(runId)}?t=${tick}`}
-        alt="The test browser, live, with the character's overlay"
-        className={seen ? "w-full rounded border border-line" : "hidden"}
-        onLoad={() => {
-          setSeen(true);
-          setWait(FRAME_MS);
-        }}
-        onError={() => setWait(RETRY_MS)}
-      />
-      {!seen && latest?.observation.screenshot_path ? (
-        /* eslint-disable-next-line @next/next/no-img-element -- served by the API */
-        <img
-          src={api.screenshotUrl(runId, latest.index)}
-          alt={`The browser before step ${latest.index + 1}`}
-          className="w-full rounded border border-line"
-        />
-      ) : null}
-      {!seen && !latest?.observation.screenshot_path ? (
-        <p className="text-mist">Waiting for the first picture…</p>
-      ) : null}
-      <figcaption className="text-sm text-mist">
-        {latest
-          ? [siteName, pagePath(latest.observation.url)].filter(Boolean).join(" · ")
-          : "Opening the start page"}
-      </figcaption>
     </figure>
   );
 }
